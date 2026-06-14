@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h2 class="mb-1">My Timetable</h2>
+        <p class="text-muted mb-0">Subjects pop up according to the selected day.</p>
+    </div>
+</div>
+
+<div class="card p-4 mb-4">
+    <form method="GET" class="row g-3 align-items-end">
+        <div class="col-md-5">
+            <label class="form-label">Select Day</label>
+            <select name="day" class="form-control" onchange="this.form.submit()">
+                {% for day in days %}
+                    <option value="{{ day }}" {% if selected_day == day %}selected{% endif %}>{{ day }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3 d-grid">
+            <button class="btn btn-dark">Show Subjects</button>
+        </div>
+    </form>
+</div>
+
+<div class="card p-4 mb-4 timetable-pop-card">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <div>
+            <h5 class="mb-1">{{ selected_day }} Subjects</h5>
+            <p class="text-muted mb-0">Only the subject periods for this day are shown here.</p>
+        </div>
+        <span class="badge bg-primary">{{ today_rows|length }} period{{ '' if today_rows|length == 1 else 's' }}</span>
+    </div>
+    {% if today_rows %}
+        <div class="row g-3">
+            {% for row in today_rows %}
+            <div class="col-md-6">
+                <div class="subject-pop-card">
+                    <span class="subject-chip">{{ row[1] }} - {{ row[2] }}</span>
+                    <h4>{{ row[3] }}</h4>
+                    <p class="mb-0">{{ row[4] }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="text-muted mb-0">No subject is scheduled for {{ selected_day }}.</p>
+    {% endif %}
+</div>
+
+<div class="card p-4">
+    <h5 class="mb-3">Full Week Timetable</h5>
+    {% if timetable_rows %}
+        {% for row in timetable_rows %}
+        <div class="student-feed-item {% if row[0] == selected_day %}active-day-row{% endif %}">
+            <strong>{{ row[0] }} | {{ row[3] }}</strong>
+            <p>{{ row[4] }}</p>
+            <small>{{ row[1] }} - {{ row[2] }}</small>
+        </div>
+        {% endfor %}
+    {% else %}
+        <p class="text-muted mb-0">No timetable entries assigned yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h2 class="mb-1">User Accounts</h2>
+        <p class="text-muted mb-0">View student and faculty login details from the admin panel.</p>
+    </div>
+</div>
+
+{% if success %}
+    <div class="alert alert-success">{{ success }}</div>
+{% endif %}
+{% if error %}
+    <div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+
+<div class="card p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap">
+        <div class="btn-group" role="group" aria-label="Account type">
+            <a href="/admin_users?type=student" class="btn {% if account_type == 'student' %}btn-dark{% else %}btn-outline-dark{% endif %}">Students</a>
+            <a href="/admin_users?type=faculty" class="btn {% if account_type == 'faculty' %}btn-dark{% else %}btn-outline-dark{% endif %}">Faculty</a>
+        </div>
+        <span class="badge bg-secondary">{{ accounts|length }} {{ 'students' if account_type == 'student' else 'faculty' }}</span>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap mb-3">
+                <div>
+                    <h5 class="mb-1">{{ 'Student' if account_type == 'student' else 'Faculty' }} Login Details</h5>
+                    <p class="text-muted mb-0">
+                        {% if account_type == 'student' %}
+                            Student login uses SEM number, name, and password.
+                        {% else %}
+                            Faculty login uses username and password.
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+
+            {% if accounts %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Name</th>
+                                <th>{{ 'SEM Username' if account_type == 'student' else 'Username' }}</th>
+                                <th>Password</th>
+                                <th>{{ 'Class' if account_type == 'student' else 'Subject' }}</th>
+                                <th style="width: 130px;">Details</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for account in accounts %}
+                            <tr class="{% if selected_account and selected_account.id == account.id %}table-active{% endif %}">
+                                <td>
+                                    <strong>{{ account.name }}</strong>
+                                    <div class="text-muted small">{{ account.department }}</div>
+                                </td>
+                                <td>
+                                    <code>{{ account.username }}</code>
+                                    {% if account_type == 'student' %}
+                                        <div class="text-muted small">Name: {{ account.name }}</div>
+                                    {% endif %}
+                                </td>
+                                <td><code>{{ account.password or 'Not set' }}</code></td>
+                                <td>{{ account.class_name if account_type == 'student' else account.primary_subject }}</td>
+                                <td>
+                                    <a class="btn btn-sm btn-outline-primary" href="/admin_users?type={{ account_type }}&id={{ account.id }}">Open Details</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-muted mb-0">No {{ 'students' if account_type == 'student' else 'faculty accounts' }} found.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card p-4 h-100">
+            {% if selected_account %}
+                <div class="profile-header-row mb-3">
+                    <div class="profile-photo-placeholder">{{ selected_account.name[:1] }}</div>
+                    <div>
+                        <h5 class="mb-1">{{ selected_account.name }}</h5>
+                        <p class="text-muted mb-0">{{ 'Student' if account_type == 'student' else 'Faculty' }} account</p>
+                    </div>
+                </div>
+
+                <dl class="row mb-4">
+                    <dt class="col-sm-5">{{ 'SEM Username' if account_type == 'student' else 'Username' }}</dt>
+                    <dd class="col-sm-7"><code>{{ selected_account.username }}</code></dd>
+
+                    <dt class="col-sm-5">Password</dt>
+                    <dd class="col-sm-7"><code>{{ selected_account.password or 'Not set' }}</code></dd>
+
+                    <dt class="col-sm-5">Department</dt>
+                    <dd class="col-sm-7">{{ selected_account.department }}</dd>
+
+                    {% if account_type == 'student' %}
+                        <dt class="col-sm-5">Class</dt>
+                        <dd class="col-sm-7">{{ selected_account.class_name }}</dd>
+                        <dt class="col-sm-5">Attendance</dt>
+                        <dd class="col-sm-7">{{ selected_account.attendance }}</dd>
+                        <dt class="col-sm-5">Fees</dt>
+                        <dd class="col-sm-7">{{ 'Paid' if selected_account.fees_paid == 1 else 'Pending' }}</dd>
+                    {% else %}
+                        <dt class="col-sm-5">Subject</dt>
+                        <dd class="col-sm-7">{{ selected_account.primary_subject }}</dd>
+                    {% endif %}
+
+                    <dt class="col-sm-5">Email</dt>
+                    <dd class="col-sm-7">{{ selected_account.email or 'Not set' }}</dd>
+
+                    <dt class="col-sm-5">Phone</dt>
+                    <dd class="col-sm-7">{{ selected_account.phone or 'Not set' }}</dd>
+
+                    <dt class="col-sm-5">Address</dt>
+                    <dd class="col-sm-7">{{ selected_account.address or 'Not set' }}</dd>
+                </dl>
+
+                <form method="POST" action="/admin_users/reset_password" class="row g-3">
+                    <input type="hidden" name="account_type" value="{{ account_type }}">
+                    <input type="hidden" name="user_id" value="{{ selected_account.id }}">
+                    <div class="col-12">
+                        <label class="form-label">New Password</label>
+                        <input type="password" name="new_password" class="form-control" placeholder="Enter new password" required>
+                    </div>
+                    <div class="col-12 d-grid">
+                        <button class="btn btn-danger">Reset Password</button>
+                    </div>
+                </form>
+            {% else %}
+                <h5 class="mb-2">Open Details</h5>
+                <p class="text-muted mb-0">Select a {{ 'student' if account_type == 'student' else 'faculty member' }} from the table to view details and reset their password.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

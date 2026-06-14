@@ -1,0 +1,176 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h2 class="mb-1">Admin Dashboard</h2>
+        <p class="text-muted mb-0">Track class progress, student activity, and core campus operations.</p>
+    </div>
+    {% if admin_profile and admin_profile[1] %}
+        <img class="profile-photo-lg" src="{{ url_for('static', filename='uploads/' ~ admin_profile[1]) }}" alt="Admin photo">
+    {% endif %}
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card metric-card p-4 h-100">
+            <span class="metric-label">Classes</span>
+            <strong>{{ classes|length }}</strong>
+            <p class="mb-0 text-muted">Active academic groups</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card metric-card p-4 h-100">
+            <span class="metric-label">Faculty</span>
+            <strong>{{ faculty_list|length }}</strong>
+            <p class="mb-0 text-muted">Created faculty accounts</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card metric-card p-4 h-100">
+            <span class="metric-label">Assignments</span>
+            <strong>{{ assignments|length }}</strong>
+            <p class="mb-0 text-muted">Faculty subject mappings</p>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-7">
+        <div class="card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h5 class="mb-1">Student Wellness Risk Monitor</h5>
+                    <p class="text-muted mb-0">Students needing mentor or HOD attention.</p>
+                </div>
+                <span class="badge bg-danger">{{ at_risk_students|length }} at risk</span>
+            </div>
+            {% if at_risk_students %}
+                {% for student in at_risk_students %}
+                <div class="student-feed-item">
+                    <div class="d-flex justify-content-between align-items-center gap-2">
+                        <div>
+                            <strong>{{ student.name }}</strong>
+                            <p class="mb-0 text-muted">{{ student.class_name }} | Attendance {{ student.attendance }}% | Tests {{ student.tests }}%</p>
+                        </div>
+                        <span class="badge bg-{{ student.color }}">{{ student.level }} {{ student.score }}%</span>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="text-muted mb-0">No wellness risks detected.</p>
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card p-4 h-100">
+            <h5 class="mb-3">Complaints</h5>
+            {% if complaints %}
+                {% for complaint in complaints %}
+                <div class="student-feed-item">
+                    <strong>{{ complaint[1] or 'Student' }}</strong>
+                    <p class="mb-1">{{ complaint[3] }}</p>
+                    <small>{{ complaint[2] }} | By {{ complaint[6] or 'Faculty' }} | {{ complaint[5] }}</small>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="text-muted mb-0">No complaints received.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="card p-4 mb-4">
+    <h5 class="mb-3">Doubt Analytics</h5>
+    {% if doubt_analytics %}
+        <div class="row g-3">
+            {% for item in doubt_analytics %}
+            <div class="col-md-4">
+                <div class="progress-report-card">
+                    <strong>{{ item[0] or 'Subject' }}</strong>
+                    <p class="mb-1">{{ item[1] or 'General topic' }}</p>
+                    <span class="badge bg-dark">{{ item[2] }} doubts</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="text-muted mb-0">Doubt analytics will appear after students submit doubts.</p>
+    {% endif %}
+</div>
+
+<div class="card p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap mb-3">
+        <div>
+            <h5 class="mb-1">Class Progress</h5>
+            <p class="text-muted mb-0">Progress blends attendance, test performance, and fee completion.</p>
+        </div>
+        <a href="/students" class="btn btn-dark btn-sm">View Students</a>
+    </div>
+
+    {% if class_progress %}
+        <div class="class-progress-grid">
+            {% for item in class_progress %}
+            <article class="class-progress-card">
+                <div class="d-flex justify-content-between align-items-start gap-3">
+                    <div>
+                        <h6>{{ item.name }}</h6>
+                        <p>{{ item.student_count }} students</p>
+                    </div>
+                    <strong>{{ item.progress }}%</strong>
+                </div>
+                <div class="progress campus-progress" role="progressbar" aria-label="{{ item.name }} progress" aria-valuenow="{{ item.progress }}" aria-valuemin="0" aria-valuemax="100">
+                    <div class="progress-bar" style="width: {{ item.progress }}%"></div>
+                </div>
+                <div class="progress-breakdown">
+                    <span>Attendance {{ item.attendance }}%</span>
+                    <span>Tests {{ item.tests }}%</span>
+                    <span>Fees {{ item.fees }}%</span>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="text-muted mb-0">Create classes and add students to see progress here.</p>
+    {% endif %}
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6 col-lg-3">
+        <a href="/create_class" class="card quick-link-card p-4 text-decoration-none h-100">
+            <h5>Create Class</h5>
+            <p class="mb-0 text-muted">Add or remove class groups.</p>
+        </a>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <a href="/faculty_management" class="card quick-link-card p-4 text-decoration-none h-100">
+            <h5>Faculty Management</h5>
+            <p class="mb-0 text-muted">Create faculty and assign subjects.</p>
+        </a>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <a href="/admin_users" class="card quick-link-card p-4 text-decoration-none h-100">
+            <h5>User Accounts</h5>
+            <p class="mb-0 text-muted">View logins and reset passwords.</p>
+        </a>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <a href="/admin_faculty_attendance" class="card quick-link-card p-4 text-decoration-none h-100">
+            <h5>Attendance</h5>
+            <p class="mb-0 text-muted">Mark faculty attendance.</p>
+        </a>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <a href="/admin_fees" class="card quick-link-card p-4 text-decoration-none h-100">
+            <h5>Fees</h5>
+            <p class="mb-0 text-muted">Mark student fees paid or pending.</p>
+        </a>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <a href="/admin_timetable" class="card quick-link-card p-4 text-decoration-none h-100">
+            <h5>Timetable</h5>
+            <p class="mb-0 text-muted">Build class schedules.</p>
+        </a>
+    </div>
+</div>
+{% endblock %}

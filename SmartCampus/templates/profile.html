@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h2 class="mb-1">Profile</h2>
+        <p class="text-muted mb-0">{{ profile_type }} account details.</p>
+    </div>
+</div>
+
+<div class="card p-4">
+    {% if request.args.get('error') == 'father_required' %}
+        <div class="alert alert-danger">Father name and father phone are mandatory.</div>
+    {% endif %}
+    {% if profile_type == 'Admin' %}
+        <form method="POST" action="/update_admin_profile" class="row g-3" enctype="multipart/form-data">
+            <div class="col-12">
+                <div class="profile-header-row">
+                    {% if profile[3] %}
+                        <img class="profile-photo-lg" src="{{ url_for('static', filename='uploads/' ~ profile[3]) }}" alt="Admin photo">
+                    {% else %}
+                        <div class="profile-photo-placeholder">A</div>
+                    {% endif %}
+                    <div>
+                        <h5 class="mb-1">Admin</h5>
+                        <p class="text-muted mb-0">{{ profile[0] }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Username</label>
+                <input type="text" name="username" class="form-control" value="{{ profile[0] }}" required>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Email</label>
+                <input type="email" name="email" class="form-control" value="{{ profile[1] or '' }}" placeholder="Email">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Phone</label>
+                <input type="text" name="phone" class="form-control" value="{{ profile[2] or '' }}" placeholder="Phone number">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Profile Photo</label>
+                <input type="file" name="profile_photo" class="form-control" accept="image/*">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">New Password</label>
+                <input type="password" name="new_password" class="form-control" placeholder="Leave blank to keep current password">
+            </div>
+            <div class="col-12 d-grid">
+                <button class="btn btn-primary">Save Profile</button>
+            </div>
+        </form>
+    {% else %}
+        <form method="POST" action="/update_student_profile" class="row g-3" enctype="multipart/form-data">
+            <div class="col-12">
+                <div class="profile-header-row">
+                    {% if profile[7] %}
+                        <img class="profile-photo-lg" src="{{ url_for('static', filename='uploads/' ~ profile[7]) }}" alt="Student photo">
+                    {% else %}
+                        <div class="profile-photo-placeholder">{{ profile[0][:1] if profile and profile[0] else 'S' }}</div>
+                    {% endif %}
+                    <div>
+                        <h5 class="mb-1">{{ profile[0] }}</h5>
+                        <p class="text-muted mb-0">{{ profile[1] }} | SEM {{ profile[2] or '-' }} | {{ profile[3] or 'Unassigned' }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Department</label>
+                <input type="text" class="form-control" value="{{ profile[1] }}" disabled>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">SEM</label>
+                <input type="text" class="form-control" value="{{ profile[2] or '-' }}" disabled>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Class</label>
+                <input type="text" class="form-control" value="{{ profile[3] or 'Unassigned' }}" disabled>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Email</label>
+                <input type="email" name="email" class="form-control" value="{{ profile[4] or '' }}" placeholder="Email">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Phone</label>
+                <input type="text" name="phone" class="form-control" value="{{ profile[5] or '' }}" placeholder="Phone number">
+            </div>
+            <div class="col-12">
+                <label class="form-label">Address</label>
+                <textarea name="address" class="form-control" rows="2" placeholder="Address">{{ profile[6] or '' }}</textarea>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Father Name</label>
+                <input type="text" name="father_name" class="form-control" value="{{ profile[10] or '' }}" placeholder="Father name" required>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Father Phone</label>
+                <input type="text" name="father_phone" class="form-control" value="{{ profile[11] or '' }}" placeholder="Father phone number" required>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Guardian Name <span class="text-muted">(optional)</span></label>
+                <input type="text" name="guardian_name" class="form-control" value="{{ profile[8] or '' }}" placeholder="Guardian name">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Guardian Phone <span class="text-muted">(optional)</span></label>
+                <input type="text" name="guardian_phone" class="form-control" value="{{ profile[9] or '' }}" placeholder="Guardian phone number">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Profile Photo</label>
+                <input type="file" name="profile_photo" class="form-control" accept="image/*">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">New Password</label>
+                <input type="password" name="new_password" class="form-control" placeholder="Leave blank to keep current password">
+            </div>
+            <div class="col-12 d-grid">
+                <button class="btn btn-primary">Save Profile</button>
+            </div>
+        </form>
+    {% endif %}
+</div>
+{% endblock %}

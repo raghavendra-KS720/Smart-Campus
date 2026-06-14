@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h2 class="mb-1">Assigned Subjects</h2>
+        <p class="text-muted mb-0">Open a subject to see student performance from test results.</p>
+    </div>
+</div>
+
+<div class="card p-4 mb-4">
+    <h5 class="mb-3">Subjects</h5>
+    {% if assignments %}
+        <div class="class-list">
+            {% for assignment in assignments %}
+                <a class="class-list-link {% if selected_assignment_id == assignment[0] %}active{% endif %}" href="/faculty_subjects?assignment_id={{ assignment[0] }}">
+                    <span>{{ assignment[2] }}</span>
+                    <small>{{ assignment[3] }}</small>
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="text-muted mb-0">Admin has not assigned any classes or subjects yet.</p>
+    {% endif %}
+</div>
+
+{% if subject_report %}
+<div class="card p-4">
+    <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap mb-4">
+        <div>
+            <h4 class="mb-1">{{ subject_report.subject_name }}</h4>
+            <p class="text-muted mb-0">{{ subject_report.class_name }} | {{ subject_report.student_count }} students</p>
+        </div>
+        <span class="badge bg-dark fs-6">{{ subject_report.class_average }}% class average</span>
+    </div>
+
+    {% if subject_report.students %}
+        <div class="table-responsive">
+            <table class="table table-bordered align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Student</th>
+                        <th>SEM</th>
+                        <th>Tests Taken</th>
+                        <th>Average</th>
+                        <th>Latest Result</th>
+                        <th>Contact</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in subject_report.students %}
+                    <tr>
+                        <td>
+                            {{ student.name }}
+                            <div class="text-muted small">{{ student.department }}</div>
+                        </td>
+                        <td>{{ student.sem_number or '-' }}</td>
+                        <td>{{ student.attempt_count }}</td>
+                        <td>{{ student.average_percent }}%</td>
+                        <td>
+                            {% if student.attempts %}
+                                {{ student.attempts[0][1] }}: {{ student.attempts[0][2] }}/{{ student.attempts[0][3] }}
+                                <div class="text-muted small">{{ student.attempts[0][4] }}</div>
+                            {% else %}
+                                <span class="text-muted">No submissions</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div>{{ student.phone or '-' }}</div>
+                            <small class="text-muted">{{ student.guardian_name or 'Guardian' }}: {{ student.guardian_phone or '-' }}</small>
+                        </td>
+                        <td><a href="/faculty_student/{{ student.id }}" class="btn btn-sm btn-dark">Details</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="text-muted mb-0">No students are enrolled in this assigned class.</p>
+    {% endif %}
+</div>
+{% elif assignments %}
+<div class="card p-4 text-center">
+    <h5>Select a subject</h5>
+    <p class="text-muted mb-0">A student performance report opens after you click a subject.</p>
+</div>
+{% endif %}
+{% endblock %}

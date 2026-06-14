@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h2 class="mb-4 text-center">LMS Resources</h2>
+
+<div class="card p-4 mb-4">
+    <h5 class="mb-3">Upload Learning Resource</h5>
+    <form method="POST" action="/add_note" enctype="multipart/form-data" class="row g-3">
+        <div class="col-md-3">
+            <input type="text" name="title" class="form-control" placeholder="Note title" required>
+        </div>
+        <div class="col-md-3">
+            <select name="resource_type" class="form-control" required>
+                <option value="Assignment Question">Assignment Question</option>
+                <option value="Notes" selected>Notes</option>
+                <option value="E-Textbook">E-Textbook</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <input type="text" name="subject_name" class="form-control" placeholder="Subject name" required>
+        </div>
+        <div class="col-md-3">
+            <select name="class_id" class="form-control">
+                <option value="">All Students</option>
+                {% for class_item in classes %}
+                    <option value="{{ class_item[0] }}">{{ class_item[1] }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <input type="file" name="note_file" class="form-control">
+        </div>
+        <div class="col-12">
+            <textarea name="content" class="form-control" rows="4" placeholder="Write resource details"></textarea>
+        </div>
+        <div class="col-12 d-grid">
+            <button class="btn btn-success">Upload Resource</button>
+        </div>
+    </form>
+</div>
+
+<div class="row g-4">
+    {% for note in notes %}
+    <div class="col-md-6">
+        <div class="card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
+                <h5 class="mb-1">{{ note[1] }}</h5>
+                <span class="badge bg-info text-dark">{{ note[6] or 'Notes' }}</span>
+            </div>
+            <p class="text-muted mb-1">{{ note[7] or 'General' }}</p>
+            <p>{{ note[2] }}</p>
+            <small class="text-muted">{{ note[5] or 'All Students' }} | {{ note[4] }}</small>
+            {% if note[3] %}
+                <a href="{{ url_for('static', filename='uploads/' ~ note[3]) }}" class="btn btn-outline-primary mt-3">Open Resource File</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+
+    {% if not notes %}
+    <div class="col-12">
+        <div class="card p-4 text-center">
+            <h5>No resources yet</h5>
+            <p class="text-muted mb-0">Upload assignment questions, notes, or e-textbooks for all students or a selected class.</p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h2 class="mb-1">Faculty Dashboard</h2>
+        <p class="text-muted mb-0">Your assigned subject reports and student performance summary.</p>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card metric-card p-4 h-100">
+            {% if faculty[4] %}
+                <img class="profile-photo-lg mb-3" src="{{ url_for('static', filename='uploads/' ~ faculty[4]) }}" alt="Faculty photo">
+            {% endif %}
+            <span class="metric-label">Faculty</span>
+            <strong>{{ faculty[0] }}</strong>
+            <p class="mb-0 text-muted">{{ faculty[1] }}</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card metric-card p-4 h-100">
+            <span class="metric-label">Primary Subject</span>
+            <strong>{{ faculty[3] or 'Not set' }}</strong>
+            <p class="mb-0 text-muted">Main teaching area</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card metric-card p-4 h-100">
+            <span class="metric-label">Assigned Classes</span>
+            <strong>{{ classes|length }}</strong>
+            <p class="mb-0 text-muted">Visible in your menu</p>
+        </div>
+    </div>
+</div>
+
+<div class="card p-4 mb-4">
+    <h5 class="mb-3">Reports for Your Subjects</h5>
+    {% if subject_reports %}
+        {% for class_report in subject_reports %}
+        <div class="report-item mb-3">
+            <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap">
+                <div>
+                    <strong>{{ class_report.name }}</strong>
+                    <p class="mb-0 text-muted">{{ class_report.student_count }} assigned students</p>
+                </div>
+                <span class="badge bg-dark">{{ class_report.average_score }}% overall</span>
+            </div>
+        </div>
+        {% endfor %}
+        <a href="/reports" class="btn btn-primary btn-sm">Open Detailed Reports</a>
+    {% else %}
+        <p class="text-muted mb-0">Reports will appear after students submit tests for your assigned subjects.</p>
+    {% endif %}
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card p-4 h-100">
+            <h5 class="mb-3">Send Notification</h5>
+            <form method="POST" action="/send_notification">
+                <input type="text" name="title" class="form-control mb-3" placeholder="Notification title" required>
+                <textarea name="message" class="form-control mb-3" rows="4" placeholder="Write message for students" required></textarea>
+                <select name="class_id" class="form-control mb-3">
+                    <option value="">All Assigned Students</option>
+                    {% for class_item in classes %}
+                        <option value="{{ class_item[0] }}">{{ class_item[1] }}</option>
+                    {% endfor %}
+                </select>
+                <button class="btn btn-success w-100">Send Notification</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card p-4 h-100">
+            <h5 class="mb-3">Recent Notifications</h5>
+            {% if notifications %}
+                {% for notice in notifications %}
+                <div class="notice-item">
+                    <strong>{{ notice[1] }}</strong>
+                    <p>{{ notice[2] }}</p>
+                    <small>{{ notice[4] or 'All Students' }} | {{ notice[3] }}</small>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="text-muted mb-0">No notifications sent yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

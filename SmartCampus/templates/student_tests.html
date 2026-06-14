@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <h2 class="mb-1">My Tests</h2>
+        <p class="text-muted mb-0">Tests appear here according to the date and time scheduled by faculty.</p>
+    </div>
+</div>
+
+{% if tests %}
+<div class="row g-4">
+    {% for test in tests %}
+    <div class="col-lg-6">
+        <div class="card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+                <div>
+                    <h5 class="mb-1">{{ test.title }}</h5>
+                    <p class="mb-1">{{ test.subject_name or 'General Subject' }}</p>
+                    <small class="d-block">{{ test.class_name or 'All Students' }}</small>
+                    <small>{{ test.test_date }} | {{ test.start_clock }} - {{ test.end_clock }}</small>
+                </div>
+                <span class="badge {% if test.status == 'Live' %}bg-success{% elif test.status == 'Upcoming' %}bg-primary{% else %}bg-secondary{% endif %}">
+                    {{ test.status }}
+                </span>
+            </div>
+
+            <div class="status-strip mt-3">
+                <div>
+                    <strong>Window</strong>
+                    <p class="mb-0">{{ test.start_time.strftime('%d %b %Y %I:%M %p') }} to {{ test.end_time.strftime('%I:%M %p') }}</p>
+                    <small>Entry closes at {{ test.entry_deadline.strftime('%I:%M %p') }}</small>
+                </div>
+            </div>
+
+            {% if attempts.get(test.id) %}
+                <div class="alert alert-info mt-3 mb-3">
+                    Submitted on {{ attempts[test.id].submitted_at }}.
+                    Score: {{ attempts[test.id].score }}/{{ attempts[test.id].total_questions }}
+                </div>
+                <a href="/student_test/{{ test.id }}" class="btn btn-outline-primary">View Result</a>
+            {% elif test.can_take_now %}
+                <a href="/student_test/{{ test.id }}" class="btn btn-success mt-3">Start Test</a>
+            {% elif test.status == 'Live' %}
+                <button class="btn btn-outline-secondary mt-3" disabled>Entry Window Closed</button>
+            {% elif test.status == 'Upcoming' %}
+                <button class="btn btn-outline-secondary mt-3" disabled>Available At Scheduled Time</button>
+            {% else %}
+                <button class="btn btn-outline-secondary mt-3" disabled>Test Closed</button>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card p-4 text-center">
+    <h5>No tests assigned yet</h5>
+    <p class="text-muted mb-0">Faculty scheduled tests for your class will appear here.</p>
+</div>
+{% endif %}
+
+{% endblock %}

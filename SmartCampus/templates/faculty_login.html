@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Faculty Login</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="login-bg preloader-active">
+
+<div class="app-splash" id="appSplash" aria-hidden="true">
+    <div class="splash-orb splash-orb-one"></div>
+    <div class="splash-orb splash-orb-two"></div>
+    <div class="splash-core">
+        <div class="splash-logo-shell">
+            <img src="{{ url_for('static', filename='branding/dsba-logo.png') }}" alt="DSBA Logo" class="splash-logo">
+        </div>
+        <h1>Faculty Portal</h1>
+        <p>Opening your teaching and management workspace</p>
+    </div>
+</div>
+
+<div class="container login-page-shell">
+    <div class="login-showcase-card role-faculty">
+        <div class="login-showcase-panel login-hero-panel">
+            <span class="campus-badge">Faculty Access</span>
+            <h1>Teach, manage, and inspire with ease</h1>
+            <p class="login-hero-copy">Guide classes, publish learning resources, review progress, and support students through one professional workspace.</p>
+
+            <div class="campus-gallery">
+                <div class="campus-image campus-image-large" style="background-image: url('{{ url_for('static', filename='branding/campus-2.jpg') }}');"></div>
+                <div class="campus-image campus-image-small" style="background-image: url('{{ url_for('static', filename='branding/campus-1.jpg') }}');"></div>
+                <div class="campus-image campus-image-small campus-logo-tile">
+                    <img src="{{ url_for('static', filename='branding/dsba-logo.png') }}" alt="DSBA Logo" class="campus-inline-logo">
+                </div>
+            </div>
+
+            <div class="campus-highlights">
+                <div class="campus-highlight-card">
+                    <strong>Smarter Teaching</strong>
+                    <span>Plan classes, publish tests, and manage student records.</span>
+                </div>
+                <div class="campus-highlight-card">
+                    <strong>Daily Workflow</strong>
+                    <span>Everything you need in one connected faculty panel.</span>
+                </div>
+                <div class="campus-highlight-card">
+                    <strong>Mentor Mindset</strong>
+                    <span>Use timely records and feedback to support every learner fairly.</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="login-showcase-panel login-form-panel">
+            <div class="card p-4 shadow login-card login-card-enhanced">
+                <img src="{{ url_for('static', filename='branding/dsba-logo.png') }}" alt="DSBA Logo" class="login-brand-image">
+                <h3 class="text-center mb-2">Faculty Login</h3>
+                <p class="text-center text-muted mb-4">Use the account created by admin for your assigned classes and subjects.</p>
+
+                {% if error %}
+                    <div class="alert alert-danger">{{ error }}</div>
+                {% endif %}
+
+                <form method="POST" action="/faculty_login">
+                    <input class="form-control mb-3" type="text" name="username" placeholder="Username" required>
+                    <input class="form-control mb-3" type="password" name="password" placeholder="Password" required>
+                    <button type="submit" class="btn btn-primary w-100">Login as Faculty</button>
+                </form>
+
+                <a href="/forgot_password/faculty" class="btn btn-link w-100 mt-2">Forgot Password?</a>
+
+                <a href="/" class="btn btn-outline-secondary w-100 mt-3">Back</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+window.addEventListener("load", function () {
+    setTimeout(function () {
+        document.body.classList.add("app-ready");
+        var splash = document.getElementById("appSplash");
+        if (splash) {
+            splash.classList.add("splash-hidden");
+        }
+    }, 320);
+});
+</script>
+
+</body>
+</html>
+

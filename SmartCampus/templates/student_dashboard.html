@@ -1,0 +1,278 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <h2 class="mb-1">Student Dashboard</h2>
+        <p class="text-muted mb-0">Your classes, tests, notes, and results.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card p-4 h-100 text-center">
+            {% if student[8] %}
+                <img class="profile-photo-lg mx-auto mb-3" src="{{ url_for('static', filename='uploads/' ~ student[8]) }}" alt="Student photo">
+            {% endif %}
+            <h5>Student</h5>
+            <h3>{{ student[1] }}</h3>
+            <p class="mb-0 text-muted">{{ student[2] }}</p>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card p-4 h-100 text-center">
+            <h5>Attendance</h5>
+            <h2>{{ attendance_summary.percent }}%</h2>
+            <p class="mb-2 text-muted">{{ attendance_summary.present }} present / {{ attendance_summary.total }} periods</p>
+            <a href="/student_attendance" class="btn btn-sm btn-outline-primary">Open Attendance</a>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card p-4 h-100 text-center">
+            <h5>Fee Status</h5>
+            {% if student[4] == 1 %}
+                <span class="badge bg-success fs-5">Paid</span>
+            {% else %}
+                <span class="badge bg-danger fs-5">Pending</span>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-1">
+    <div class="col-lg-5">
+        <div class="card p-4 h-100 wellness-card wellness-{{ wellness.color }}">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h5 class="mb-1">Student Wellness Score</h5>
+                    <p class="text-muted mb-0">Stress and academic activity indicator</p>
+                </div>
+                <span class="badge bg-{{ wellness.color }}">{{ wellness.level }}</span>
+            </div>
+            <h2>{{ wellness.score }}%</h2>
+            <div class="wellness-meter mb-3"><div style="width: {{ wellness.score }}%"></div></div>
+            <div class="row g-2 small">
+                <div class="col-6">Attendance: {{ wellness.attendance_percent }}%</div>
+                <div class="col-6">Quiz Avg: {{ wellness.average_percent }}%</div>
+                <div class="col-6">Delayed: {{ wellness.assignment_delays }}</div>
+                <div class="col-6">Inactive: {{ wellness.inactive_days }} day(s)</div>
+            </div>
+            <hr>
+            <strong>AI Suggestions</strong>
+            <ul class="mb-0 mt-2">
+                {% for suggestion in wellness.suggestions %}
+                    <li>{{ suggestion }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">Subject Progress Report</h5>
+                <span class="badge bg-dark">{{ subject_progress|length }} subject{{ '' if subject_progress|length == 1 else 's' }}</span>
+            </div>
+            {% if subject_progress %}
+                {% for item in subject_progress %}
+                <div class="progress-report-card mb-3">
+                    <div class="d-flex justify-content-between">
+                        <strong>{{ item.subject }}</strong>
+                        <span>{{ item.percent }}%</span>
+                    </div>
+                    <div class="progress campus-progress">
+                        <div class="progress-bar" style="width: {{ item.percent }}%"></div>
+                    </div>
+                    <small>{{ item.status }} | {{ item.attempts }} attempt(s) | Latest: {{ item.latest }}</small>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="text-muted mb-0">Subject progress appears after you submit tests.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="card p-4 mt-4">
+    <h5 class="mb-3">My Details</h5>
+    <table class="table table-bordered mb-0">
+        <tr>
+            <th>SEM</th>
+            <td>{{ student[7] or '-' }}</td>
+        </tr>
+        <tr>
+            <th>Name</th>
+            <td>{{ student[1] }}</td>
+        </tr>
+        <tr>
+            <th>Department</th>
+            <td>{{ student[2] }}</td>
+        </tr>
+        <tr>
+            <th>Class</th>
+            <td>{{ student[6] or 'Not assigned' }}</td>
+        </tr>
+        <tr>
+            <th>Attendance</th>
+            <td>{{ attendance_summary.percent }}%</td>
+        </tr>
+        <tr>
+            <th>Fees</th>
+            <td>
+                {% if student[4] == 1 %}
+                    Paid
+                {% else %}
+                    Pending
+                {% endif %}
+            </td>
+        </tr>
+    </table>
+</div>
+
+<div class="row g-4 mt-1">
+    <div class="col-12">
+        <div class="card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3 gap-2">
+                <h5 class="mb-0">Suggested Study Materials</h5>
+                <span class="badge bg-warning text-dark">Based on test performance</span>
+            </div>
+            {% if study_recommendations %}
+                <div class="row g-3">
+                    {% for recommendation in study_recommendations %}
+                    <div class="col-lg-6">
+                        <div class="student-feed-item h-100">
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                <div>
+                                    <strong>{{ recommendation.subject_name }}</strong>
+                                    <p class="mb-0 text-muted">Average score: {{ recommendation.average_percent }}% across {{ recommendation.attempt_count }} test{{ '' if recommendation.attempt_count == 1 else 's' }}</p>
+                                </div>
+                                <span class="badge bg-danger">Focus Area</span>
+                            </div>
+                            {% for note in recommendation.notes %}
+                            <div class="border rounded p-3 mb-2">
+                                <div class="d-flex justify-content-between align-items-start gap-2">
+                                    <strong>{{ note[1] }}</strong>
+                                    <span class="badge bg-info text-dark">{{ note[6] or 'Notes' }}</span>
+                                </div>
+                                <p class="mb-2">{{ note[2] or 'Open this material for guided study.' }}</p>
+                                {% if note[3] %}
+                                    <a href="{{ url_for('static', filename='uploads/' ~ note[3]) }}" class="btn btn-sm btn-outline-primary">Open Material</a>
+                                {% endif %}
+                                <small class="d-block mt-2">{{ note[5] or 'All Students' }} | {{ note[4] }}</small>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-muted mb-0">Subject-wise recommendations will appear here after subject-tagged tests and LMS notes are available.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card p-4 h-100">
+            <h5 class="mb-3">Notifications</h5>
+            {% if notifications %}
+                {% for notice in notifications %}
+                <div class="student-feed-item">
+                    <strong>{{ notice[0] }}</strong>
+                    <p>{{ notice[1] }}</p>
+                    <small>{{ notice[2] }}</small>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="text-muted mb-0">No notifications yet.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card p-4 h-100">
+            <h5 class="mb-3">LMS Resources</h5>
+            {% if notes %}
+                {% for note in notes %}
+                <div class="student-feed-item">
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                        <strong>{{ note[0] }}</strong>
+                        <span class="badge bg-info text-dark">{{ note[5] or 'Notes' }}</span>
+                    </div>
+                    <p class="mb-1 text-muted">{{ note[6] or 'General' }}</p>
+                    <p>{{ note[1] }}</p>
+                    {% if note[2] %}
+                        <a href="{{ url_for('static', filename='uploads/' ~ note[2]) }}" class="btn btn-sm btn-outline-primary">Open Note</a>
+                    {% endif %}
+                    <small>{{ note[4] or 'All Students' }} | {{ note[3] }}</small>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="text-muted mb-0">No learning resources are available yet.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3 gap-2">
+                <h5 class="mb-0">Scheduled Tests</h5>
+                <a href="/student_tests" class="btn btn-sm btn-outline-primary">Open Tests</a>
+            </div>
+            {% if tests %}
+                {% for test in tests %}
+                <div class="student-feed-item">
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                        <strong>{{ test.title }}</strong>
+                        <span class="badge {% if test.status == 'Live' %}bg-success{% elif test.status == 'Upcoming' %}bg-primary{% else %}bg-secondary{% endif %}">
+                            {{ test.status }}
+                        </span>
+                    </div>
+                    <p class="mb-1">{{ test.subject_name or 'General Subject' }}</p>
+                    <small>{{ test.test_date }} | {{ test.start_clock }} - {{ test.end_clock }}</small>
+                    <small>{{ test.class_name or 'All Students' }} | {{ test.duration }}</small>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="text-muted mb-0">No tests scheduled yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="card p-4 mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3 gap-2">
+        <h5 class="mb-0">Recent Test Results</h5>
+        <a href="/student_test_history" class="btn btn-sm btn-outline-primary">View Full History</a>
+    </div>
+    {% if recent_results %}
+        <div class="table-responsive">
+            <table class="table table-bordered mb-0">
+                <thead>
+                    <tr>
+                        <th>Test</th>
+                        <th>Score</th>
+                        <th>Submitted</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for result in recent_results %}
+                    <tr>
+                        <td>
+                            {{ result[3] }}
+                            <div class="text-muted small">{{ result[4] or 'General Subject' }}</div>
+                        </td>
+                        <td>{{ result[0] }}/{{ result[1] }}</td>
+                        <td>{{ result[2] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="text-muted mb-0">No test submissions yet.</p>
+    {% endif %}
+</div>
+
+{% endblock %}

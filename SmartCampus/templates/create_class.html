@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h2 class="mb-1">Create Class</h2>
+        <p class="text-muted mb-0">Create classes and add students inside the class they belong to.</p>
+    </div>
+</div>
+
+<div class="card p-4 mb-4">
+    <h5 class="mb-3">New Class</h5>
+    <form method="POST" action="/add_class" class="row g-3">
+        <div class="col-md-9">
+            <input type="text" name="class_name" class="form-control" placeholder="Example: BCA 1 sem" required>
+        </div>
+        <div class="col-md-3 d-grid">
+            <button class="btn btn-primary">Add Class</button>
+        </div>
+    </form>
+</div>
+
+{% if session.get('user_type') == 'admin' %}
+<div class="card p-4 mb-4">
+    <h5 class="mb-3">New Department</h5>
+    <form method="POST" action="/add_department" class="row g-3">
+        <div class="col-md-9">
+            <input type="text" name="department_name" class="form-control" placeholder="Example: BCA" required>
+        </div>
+        <div class="col-md-3 d-grid">
+            <button class="btn btn-dark">Add Department</button>
+        </div>
+    </form>
+</div>
+
+<div class="card p-4 mb-4">
+    <h5 class="mb-3">Add Student</h5>
+    <form method="POST" action="/add_student" class="row g-3">
+        <div class="col-md-3">
+            <input type="text" name="name" class="form-control" placeholder="Student Name" required>
+        </div>
+        <div class="col-md-3">
+            <input type="text" name="sem_number" class="form-control" placeholder="SEM Number" required>
+        </div>
+        <div class="col-md-2">
+            <select name="department" class="form-control" required>
+                <option value="">Department</option>
+                {% for department in departments %}
+                    <option value="{{ department[1] }}">{{ department[1] }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select name="class_id" class="form-control" required>
+                <option value="">Select Class</option>
+                {% for class_item in classes %}
+                    <option value="{{ class_item[0] }}">{{ class_item[1] }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2 d-grid">
+            <button class="btn btn-success">Add</button>
+        </div>
+    </form>
+</div>
+{% endif %}
+
+<div class="card p-4 mb-4">
+    <div class="mb-3">
+        <h5 class="mb-1">{% if session.get('user_type') == 'faculty' %}Assigned Classes{% else %}Existing Classes{% endif %}</h5>
+        <p class="text-muted mb-0">Select a class to open its student form and roster.</p>
+    </div>
+
+    {% if classes %}
+        <div class="class-list mb-4">
+            {% for class_item in classes %}
+                <a class="class-list-link {% if selected_class_id == class_item[0] %}active{% endif %}" href="/create_class?class_id={{ class_item[0] }}">
+                    <span>{{ class_item[1] }}</span>
+                    {% if session.get('user_type') == 'faculty' %}
+                        <small>Assigned to you</small>
+                    {% endif %}
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="text-muted mb-0">No classes available yet.</p>
+    {% endif %}
+
+    {% if grouped_students %}
+        {% for group in grouped_students %}
+        <div class="class-roster-card">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-3 flex-wrap">
+                <h5 class="mb-0">{{ group.name }}</h5>
+                <div class="d-flex gap-2 align-items-center">
+                    {% if session.get('user_type') == 'faculty' %}
+                        <span class="badge bg-secondary">Assigned to You</span>
+                    {% endif %}
+                    {% if session.get('user_type') == 'admin' %}
+                        <form method="POST" action="/delete_class/{{ group.id }}">
+                            <button class="btn btn-sm btn-outline-danger">Delete Class</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+
+            <form method="POST" action="/add_student" class="row g-3 mb-3">
+                <input type="hidden" name="class_id" value="{{ group.id }}">
+                <div class="col-md-4">
+                    <input type="text" name="name" class="form-control" placeholder="Student Name" required>
+                </div>
+                <div class="col-md-3">
+                    <input type="text" name="sem_number" class="form-control" placeholder="SEM Number" required>
+                </div>
+                <div class="col-md-3">
+                    <select name="department" class="form-control" required>
+                        <option value="">Department</option>
+                        {% for department in departments %}
+                            <option value="{{ department[1] }}">{{ department[1] }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2 d-grid">
+                    <button class="btn btn-success">Add Student</button>
+                </div>
+            </form>
+
+            {% if group.students %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Name</th>
+                            <th>Department</th>
+                            <th>SEM</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in group.students %}
+                        <tr>
+                            <td>{{ student[1] }}</td>
+                            <td>{{ student[2] }}</td>
+                            <td>{{ student[7] or '-' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+                <p class="text-muted mb-0">No students added to this class yet.</p>
+            {% endif %}
+        </div>
+        {% endfor %}
+    {% elif classes %}
+        <div class="status-strip">
+            <strong>Select a class</strong>
+            <p class="mb-0">The add student form opens after you choose a class from the list.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

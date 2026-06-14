@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Login</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="login-bg preloader-active">
+
+<div class="app-splash" id="appSplash" aria-hidden="true">
+    <div class="splash-orb splash-orb-one"></div>
+    <div class="splash-orb splash-orb-two"></div>
+    <div class="splash-core">
+        <div class="splash-logo-shell">
+            <img src="{{ url_for('static', filename='branding/dsba-logo.png') }}" alt="DSBA Logo" class="splash-logo">
+        </div>
+        <h1>Student Portal</h1>
+        <p>Loading your campus learning space</p>
+    </div>
+</div>
+
+<div class="container login-page-shell">
+    <div class="login-showcase-card role-student">
+        <div class="login-showcase-panel login-hero-panel">
+            <span class="campus-badge">Student Access</span>
+            <h1>Step into your academic journey</h1>
+            <p class="login-hero-copy">Review learning resources, attendance, assessments, and opportunities from a focused student workspace.</p>
+
+            <div class="campus-gallery">
+                <div class="campus-image campus-image-large" style="background-image: url('{{ url_for('static', filename='branding/campus-1.jpg') }}');"></div>
+                <div class="campus-image campus-image-small" style="background-image: url('{{ url_for('static', filename='branding/campus-2.jpg') }}');"></div>
+                <div class="campus-image campus-image-small campus-logo-tile">
+                    <img src="{{ url_for('static', filename='branding/dsba-logo.png') }}" alt="DSBA Logo" class="campus-inline-logo">
+                </div>
+            </div>
+
+            <div class="campus-highlights">
+                <div class="campus-highlight-card">
+                    <strong>Class Updates</strong>
+                    <span>Stay ready with schedules, materials, and activities.</span>
+                </div>
+                <div class="campus-highlight-card">
+                    <strong>Student Space</strong>
+                    <span>One portal for learning, progress, and communication.</span>
+                </div>
+                <div class="campus-highlight-card">
+                    <strong>Responsible Learning</strong>
+                    <span>Build progress through regular attendance, preparation, and honest effort.</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="login-showcase-panel login-form-panel">
+            <div class="card p-4 shadow login-card login-card-enhanced">
+                <img src="{{ url_for('static', filename='branding/dsba-logo.png') }}" alt="DSBA Logo" class="login-brand-image">
+                <h3 class="text-center mb-2">Student Login</h3>
+                <p class="text-center text-muted mb-4">Use your semester number, name, and password to open your student dashboard. If you have not set a password yet, you can leave it blank once and create one from Forgot Password.</p>
+
+                {% if error %}
+                    <div class="alert alert-danger">{{ error }}</div>
+                {% endif %}
+
+                <form method="POST" action="/student_login">
+                    <input class="form-control mb-3" type="text" name="sem_number" placeholder="Semester Number" required>
+                    <input class="form-control mb-3" type="text" name="name" placeholder="Student Name" required>
+                    <input class="form-control mb-3" type="password" name="password" placeholder="Password">
+                    <button type="submit" class="btn btn-success w-100">Login as Student</button>
+                </form>
+
+                <a href="/forgot_password/student" class="btn btn-link w-100 mt-2">Forgot Password?</a>
+
+                <a href="/" class="btn btn-outline-secondary w-100 mt-3">Back</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+window.addEventListener("load", function () {
+    setTimeout(function () {
+        document.body.classList.add("app-ready");
+        var splash = document.getElementById("appSplash");
+        if (splash) {
+            splash.classList.add("splash-hidden");
+        }
+    }, 320);
+});
+</script>
+
+</body>
+</html>
+

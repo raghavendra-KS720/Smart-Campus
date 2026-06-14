@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h2 class="mb-1">Test Scheduler</h2>
+        <p class="text-muted mb-0">Schedule tests, open one to add questions, and publish when ready.</p>
+    </div>
+</div>
+
+<div class="card p-4 mb-4">
+    <h5 class="mb-3">Schedule Test</h5>
+    <form method="POST" action="/add_test" class="row g-3">
+        <div class="col-md-2">
+            <input type="text" name="title" class="form-control" placeholder="Test title" required>
+        </div>
+        <div class="col-md-2">
+            <input type="text" name="subject_name" class="form-control" placeholder="Subject name" required>
+        </div>
+        <div class="col-md-2">
+            <select name="test_type" class="form-control" required>
+                <option value="Quiz">Quiz</option>
+                <option value="Short Answer">Short Answer</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select name="class_id" class="form-control">
+                <option value="">All Students</option>
+                {% for class_item in classes %}
+                    <option value="{{ class_item[0] }}">{{ class_item[1] }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <input type="date" name="test_date" class="form-control" required>
+        </div>
+        <div class="col-md-1">
+            <input type="time" name="start_time" class="form-control" title="Start time" required>
+        </div>
+        <div class="col-md-1">
+            <input type="time" name="end_time" class="form-control" title="End time" required>
+        </div>
+        <div class="col-12 d-grid">
+            <button class="btn btn-primary">Schedule Test</button>
+        </div>
+    </form>
+</div>
+
+<div class="card p-4">
+    <h5 class="mb-3">Scheduled Tests</h5>
+    {% if tests %}
+        <div class="test-list">
+            {% for test in tests %}
+            <div class="test-list-item">
+                <a href="/test_editor/{{ test[0] }}" class="test-title-link">
+                    <strong>{{ test[1] }}</strong>
+                    <span>{{ test[2] or 'General Subject' }} | {{ test[6] or 'All Students' }} | {{ test[8] or 'Short Answer' }}</span>
+                    <small>{{ test[3] }} | {{ test[4] }} - {{ test[5] }}</small>
+                </a>
+                <div class="d-flex gap-2 flex-wrap justify-content-end">
+                    {% if test[7] == 1 %}
+                        <span class="badge bg-success align-self-center">Published</span>
+                    {% else %}
+                        <span class="badge bg-secondary align-self-center">Draft</span>
+                        <form method="POST" action="/publish_test/{{ test[0] }}">
+                            <button class="btn btn-sm btn-primary">Publish</button>
+                        </form>
+                    {% endif %}
+                    <a href="/test_editor/{{ test[0] }}" class="btn btn-sm btn-outline-dark">Set Questions</a>
+                    <form method="POST" action="/delete_test/{{ test[0] }}">
+                        <button class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="text-muted mb-0">No tests scheduled yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

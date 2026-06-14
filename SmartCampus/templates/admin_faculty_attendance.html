@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h2 class="mb-1">Faculty Attendance</h2>
+        <p class="text-muted mb-0">Mark daily faculty attendance in a separate admin page.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card p-4 h-100">
+            <h5 class="mb-3">Mark Attendance</h5>
+            <form method="POST" action="/mark_faculty_attendance" class="row g-3">
+                <div class="col-12">
+                    <label class="form-label">Attendance Date</label>
+                    <input type="date" name="attendance_date" class="form-control" value="{{ default_attendance_date }}" required>
+                </div>
+
+                <div class="col-12">
+                    {% if faculty_list %}
+                        <div class="table-responsive">
+                            <table class="table table-bordered align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Faculty Name</th>
+                                        <th>Department</th>
+                                        <th class="text-center">Present</th>
+                                        <th class="text-center">Absent</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for faculty in faculty_list %}
+                                    <tr>
+                                        <td>
+                                            <input type="hidden" name="faculty_ids" value="{{ faculty[0] }}">
+                                            <strong>{{ faculty[1] }}</strong>
+                                        </td>
+                                        <td>{{ faculty[2] or 'Not set' }}</td>
+                                        <td class="text-center">
+                                            <input
+                                                type="radio"
+                                                name="status_{{ faculty[0] }}"
+                                                value="Present"
+                                                checked
+                                                required
+                                            >
+                                        </td>
+                                        <td class="text-center">
+                                            <input
+                                                type="radio"
+                                                name="status_{{ faculty[0] }}"
+                                                value="Absent"
+                                                required
+                                            >
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted mb-0">No faculty accounts created yet.</p>
+                    {% endif %}
+                </div>
+
+                <div class="col-12 d-grid">
+                    <button class="btn btn-warning">Save Attendance</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card p-4 h-100">
+            <h5 class="mb-3">Attendance Log</h5>
+            {% if faculty_attendance_rows %}
+                <div class="table-responsive">
+                    <table class="table table-bordered mb-0">
+                        <thead>
+                            <tr>
+                                <th>Faculty</th>
+                                <th>Department</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in faculty_attendance_rows %}
+                            <tr>
+                                <td>{{ row[1] }}</td>
+                                <td>{{ row[4] or 'Not set' }}</td>
+                                <td>{{ row[2] }}</td>
+                                <td>
+                                    <span class="badge {% if row[3] == 'Present' %}bg-success{% else %}bg-danger{% endif %}">
+                                        {{ row[3] }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-muted mb-0">No faculty attendance marked yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

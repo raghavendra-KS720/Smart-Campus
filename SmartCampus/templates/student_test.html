@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <h2 class="mb-1">{{ test.title }}</h2>
+        <p class="text-muted mb-0">{{ test.test_date }} | {{ test.start_clock }} - {{ test.end_clock }}</p>
+    </div>
+    <a href="/student_tests" class="btn btn-outline-primary">Back to Tests</a>
+</div>
+
+<div class="card p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
+        <div>
+            <h5 class="mb-1">Test Schedule</h5>
+            <p class="mb-1">{{ test.class_name or 'All Students' }}</p>
+            <small>Available from {{ test.start_time.strftime('%d %b %Y %I:%M %p') }} to {{ test.end_time.strftime('%d %b %Y %I:%M %p') }}</small>
+            <small class="d-block">Entry closes at {{ test.entry_deadline.strftime('%I:%M %p') }}.</small>
+        </div>
+        <div class="text-end">
+            <span class="badge {% if test.status == 'Live' %}bg-success{% elif test.status == 'Upcoming' %}bg-primary{% else %}bg-secondary{% endif %} fs-6">
+                {{ test.status }}
+            </span>
+            {% if test.can_take_now and not already_submitted %}
+                <div class="test-timer mt-2" id="testTimer">Time left</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% if message %}
+<div class="alert alert-warning">{{ message }}</div>
+{% endif %}
+
+{% if result %}
+<div class="card p-4 mb-4">
+    <h4 class="mb-2">Result</h4>
+    <p class="mb-1">Score: <strong>{{ result.score }}/{{ result.total_questions }}</strong></p>
+    <p class="mb-0 text-muted">Submitted at {{ result.submitted_at }}</p>
+</div>
+{% endif %}
+
+<div class="card p-4">
+    <h5 class="mb-3">Questions</h5>
+
+    {% if questions %}
+        {% if test.can_take_now and not already_submitted %}
+        <form method="POST" id="studentTestForm" data-end-time="{{ test.end_time_iso }}">
+            {% for question in questions %}
+            <div class="qa-item">
+                <label class="form-label"><strong>Q{{ loop.index }}.</strong> {{ question[1] }}</label>
+                <span class="badge bg-dark mb-2">{{ question[7] }} mark{{ '' if question[7] == 1 else 's' }}</span>
+                {% if test.test_type == 'Quiz' and (question[3] or question[4] or question[5] or question[6]) %}
+                    {% for option in [question[3], question[4], question[5], question[6]] %}
+                        {% if option %}
+                        <label class="d-block mb-2">
+                            <input type="radio" name="answer_{{ question[0] }}" value="{{ option }}" required>
+                            {{ option }}
+                        </label>
+                        {% endif %}
+                    {% endfor %}
+                {% else %}
+                    <textarea
+                        name="answer_{{ question[0] }}"
+                        class="form-control"
+                        rows="2"
+                        placeholder="Enter your answer"
+                        required
+                    >{{ selected_answers.get(question[0], '') }}</textarea>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            <button class="btn btn-success">Submit Test</button>
+        </form>
+        {% else %}
+            {% for question in questions %}
+            <div class="qa-item">
+                <strong>Q{{ loop.index }}. {{ question[1] }}</strong>
+                <span class="badge bg-dark ms-2">{{ question[7] }} mark{{ '' if question[7] == 1 else 's' }}</span>
+            </div>
+            {% endfor %}
+        {% endif %}
+    {% else %}
+        <p class="text-muted mb-0">Faculty has not added questions to this test yet.</p>
+    {% endif %}
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    var form = document.getElementById("studentTestForm");
+    var timer = document.getElementById("testTimer");
+    if (!form || !timer) {
+        return;
+    }
+    var endTime = new Date(form.dataset.endTime).getTime();
+    var submitted = false;
+    function updateTimer() {
+        var remaining = endTime - Date.now();
+        if (remaining <= 0) {
+            timer.textContent = "Submitting...";
+            if (!submitted) {
+                submitted = true;
+                form.submit();
+            }
+            return;
+        }
+        var minutes = Math.floor(remaining / 60000);
+        var seconds = Math.floor((remaining % 60000) / 1000);
+        timer.textContent = minutes + "m " + String(seconds).padStart(2, "0") + "s left";
+        window.setTimeout(updateTimer, 1000);
+    }
+    updateTimer();
+});
+</script>
+
+{% endblock %}

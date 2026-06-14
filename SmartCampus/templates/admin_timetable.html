@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h2 class="mb-1">Timetable Builder</h2>
+        <p class="text-muted mb-0">Select a class and create a structured timetable like the reference sheet.</p>
+    </div>
+</div>
+
+<div class="card p-4 mb-4">
+    <form method="GET" action="/admin_timetable" class="row g-3 align-items-end">
+        <div class="col-md-8">
+            <label class="form-label">Select Class</label>
+            <select name="class_id" class="form-control" required>
+                <option value="">Choose class</option>
+                {% for class_item in classes %}
+                    <option value="{{ class_item[0] }}" {% if selected_class_id == class_item[0] %}selected{% endif %}>{{ class_item[1] }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-4 d-grid">
+            <button class="btn btn-primary">Open Timetable</button>
+        </div>
+    </form>
+</div>
+
+{% if selected_class %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card p-4 h-100">
+            <h5 class="mb-3">Timetable Header</h5>
+            <form method="POST" action="/save_timetable_profile" class="row g-3">
+                <input type="hidden" name="class_id" value="{{ selected_class[0] }}">
+                <div class="col-12">
+                    <input type="text" name="program_name" class="form-control" placeholder="Program" value="{{ timetable_profile[1] if timetable_profile else '' }}">
+                </div>
+                <div class="col-12">
+                    <input type="text" name="semester_name" class="form-control" placeholder="Semester" value="{{ timetable_profile[2] if timetable_profile else '' }}">
+                </div>
+                <div class="col-12">
+                    <input type="text" name="batch_name" class="form-control" placeholder="Batch" value="{{ timetable_profile[3] if timetable_profile else '' }}">
+                </div>
+                <div class="col-12">
+                    <input type="date" name="effective_from" class="form-control" value="{{ timetable_profile[4] if timetable_profile else '' }}">
+                </div>
+                <div class="col-12">
+                    <input type="text" name="section_name" class="form-control" placeholder="Section / Class Label" value="{{ timetable_profile[5] if timetable_profile else selected_class[1] }}">
+                </div>
+                <div class="col-12 d-grid">
+                    <button class="btn btn-dark">Save Header</button>
+                </div>
+            </form>
+
+            <hr>
+
+            <h5 class="mb-3">Grid Editing</h5>
+            <div class="timetable-editor-help">
+                <p class="mb-2">Click into any empty timetable cell on the right and fill it directly.</p>
+                <p class="mb-0 text-muted">Choose faculty, type the subject, then use the action buttons below the table to save, reset, or delete.</p>
+            </div>
+
+            <div class="mt-3">
+                <h6 class="mb-2">Available Faculty</h6>
+                <div class="timetable-faculty-list">
+                    {% for faculty in faculty_options %}
+                        <div class="timetable-faculty-chip">{{ faculty[1] }} | {{ faculty[4] }}</div>
+                    {% endfor %}
+                    {% if not faculty_options %}
+                        <p class="text-muted mb-0">No faculty assigned to this class yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card p-4 h-100">
+            <div class="timetable-sheet">
+                <form method="POST" action="/save_timetable_grid" id="timetableGridForm">
+                    <input type="hidden" name="class_id" value="{{ selected_class[0] }}">
+
+                    <div class="timetable-brand text-center">
+                        <h4 class="mb-1">Smart Campus Timetable</h4>
+                        <p class="mb-0">Structured weekly class schedule</p>
+                    </div>
+
+                    <div class="timetable-meta">
+                        <div><strong>Program:</strong> {{ timetable_profile[1] if timetable_profile and timetable_profile[1] else 'Not set' }}</div>
+                        <div><strong>Semester:</strong> {{ timetable_profile[2] if timetable_profile and timetable_profile[2] else 'Not set' }}</div>
+                        <div><strong>Batch:</strong> {{ timetable_profile[3] if timetable_profile and timetable_profile[3] else 'Not set' }}</div>
+                        <div><strong>Class:</strong> {{ timetable_profile[5] if timetable_profile and timetable_profile[5] else selected_class[1] }}</div>
+                        <div><strong>Effective From:</strong> {{ timetable_profile[4] if timetable_profile and timetable_profile[4] else 'Not set' }}</div>
+                    </div>
+
+                    <div class="table-responsive mt-3">
+                        <table class="table table-bordered timetable-reference mb-0">
+                            <thead>
+                                <tr>
+                                    <th class="day-col">Day</th>
+                                    {% for slot in timetable_slots %}
+                                        <th class="{% if slot.kind == 'break' %}break-col{% endif %}">{{ slot.label }}</th>
+                                    {% endfor %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for day in timetable_days %}
+                                <tr>
+                                    <th class="day-col">{{ day }}</th>
+                                    {% for slot in timetable_slots %}
+                                        {% if slot.kind == 'break' %}
+                                            <td class="break-col break-cell">{{ slot.label }}</td>
+                                        {% else %}
+                                            {% set entry = timetable_grid.get((day, slot.key)) %}
+                                            <td class="timetable-cell">
+                                                <div class="cell-content">
+                                                    <select name="faculty_{{ day }}_{{ slot.key }}" class="form-control form-control-sm timetable-cell-select">
+                                                        <option value="">Select Faculty</option>
+                                                        {% for faculty in faculty_options %}
+                                                            <option value="{{ faculty[0] }}" {% if entry and entry.faculty_id == faculty[0] %}selected{% endif %}>
+                                                                {{ faculty[1] }} | {{ faculty[4] }}
+                                                            </option>
+                                                        {% endfor %}
+                                                    </select>
+                                                    <input
+                                                        type="text"
+                                                        name="subject_{{ day }}_{{ slot.key }}"
+                                                        class="form-control form-control-sm timetable-cell-input"
+                                                        placeholder="Enter subject"
+                                                        value="{{ entry.subject_name if entry else '' }}"
+                                                    >
+                                                    <small class="text-muted">{{ entry.faculty_name if entry and entry.faculty_name else 'Empty' }}</small>
+                                                </div>
+                                            </td>
+                                        {% endif %}
+                                    {% endfor %}
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="timetable-actions mt-4">
+                        <button type="submit" class="btn btn-success">Save Timetable</button>
+                        <button type="button" class="btn btn-outline-secondary" onclick="resetTimetableForm()">Reset Form</button>
+                    </div>
+                </form>
+
+                <form method="POST" action="/delete_timetable_class" class="mt-3" onsubmit="return confirmDeleteTimetable();">
+                    <input type="hidden" name="class_id" value="{{ selected_class[0] }}">
+                    <button type="submit" class="btn btn-outline-danger">Delete Timetable</button>
+                </form>
+                <p class="text-muted small mt-2 mb-0">Reset restores the current loaded data. Delete removes all saved timetable cells for this class.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="card p-4">
+    <h5 class="mb-3">Empty Timetable</h5>
+    <div class="table-responsive">
+        <table class="table table-bordered timetable-reference mb-0">
+            <thead>
+                <tr>
+                    <th class="day-col">Day</th>
+                    {% for slot in timetable_slots %}
+                        <th class="{% if slot.kind == 'break' %}break-col{% endif %}">{{ slot.label }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td colspan="{{ timetable_slots|length + 1 }}" class="text-center text-muted">Select a class to open an empty timetable table like the reference.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<script>
+function resetTimetableForm() {
+    if (window.confirm("Reset all unsaved timetable edits for this class?")) {
+        document.getElementById("timetableGridForm").reset();
+    }
+}
+
+function confirmDeleteTimetable() {
+    return window.confirm("Delete the full timetable for this class? This cannot be undone.");
+}
+</script>
+{% endblock %}

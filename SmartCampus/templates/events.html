@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="events-hero">
+    <div>
+        <p class="eyebrow">Campus Calendar</p>
+        <h2>Events</h2>
+        <p>Plan activities, seminars, cultural days, and classroom events in one place.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card p-4 event-form-card">
+            <h5 class="mb-3">Add Event</h5>
+            <form method="POST" action="/add_event">
+                <input class="form-control mb-3" name="title" placeholder="Event title" required>
+                <input class="form-control mb-3" name="date" type="date" required>
+                <button class="btn btn-primary w-100">Add Event</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="event-grid">
+            {% for e in events %}
+            <div class="event-card">
+                <div class="event-date">{{ e[2] }}</div>
+                <h5>{{ e[1] }}</h5>
+                <p>Campus event scheduled for students and faculty.</p>
+                <form method="POST" action="/delete_event/{{ e[0] }}">
+                    <button class="btn btn-sm btn-outline-danger">Delete Event</button>
+                </form>
+            </div>
+            {% endfor %}
+
+            {% if not events %}
+            <div class="card p-4 text-center">
+                <h5>No events yet</h5>
+                <p class="text-muted mb-0">Add the first event to begin the campus calendar.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <h2 class="mb-1">Test History</h2>
+        <p class="text-muted mb-0">All submitted tests and results for this student login.</p>
+    </div>
+</div>
+
+<div class="card p-4">
+    {% if attempts %}
+        <div class="table-responsive">
+            <table class="table table-bordered mb-0">
+                <thead>
+                    <tr>
+                        <th>Test</th>
+                        <th>Subject</th>
+                        <th>Class</th>
+                        <th>Scheduled</th>
+                        <th>Window</th>
+                        <th>Result</th>
+                        <th>Submitted</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for attempt in attempts %}
+                    <tr>
+                        <td>{{ attempt[0] }}</td>
+                        <td>{{ attempt[1] or 'General Subject' }}</td>
+                        <td>{{ attempt[8] or 'All Students' }}</td>
+                        <td>{{ attempt[2] }}</td>
+                        <td>{{ attempt[3] }} - {{ attempt[4] }}</td>
+                        <td>{{ attempt[5] }}/{{ attempt[6] }}</td>
+                        <td>{{ attempt[7] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="text-center">
+            <h5>No test history yet</h5>
+            <p class="text-muted mb-0">Submitted test results will appear here.</p>
+        </div>
+    {% endif %}
+</div>
+
+{% endblock %}

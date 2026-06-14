@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h2 class="mb-1">Fees Management</h2>
+        <p class="text-muted mb-0">Select a class and mark each student as paid or pending.</p>
+    </div>
+</div>
+
+<div class="card p-4 mb-4">
+    <form method="GET" class="row g-3 align-items-end">
+        <div class="col-md-6">
+            <label class="form-label">Class</label>
+            <select name="class_id" class="form-control" required>
+                <option value="">Choose class</option>
+                {% for class_item in classes %}
+                    <option value="{{ class_item[0] }}" {% if selected_class_id == class_item[0] %}selected{% endif %}>{{ class_item[1] }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3 d-grid">
+            <button class="btn btn-dark">Open Students</button>
+        </div>
+    </form>
+</div>
+
+<div class="card p-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <h5 class="mb-0">Student Fee Status</h5>
+        {% if selected_class_id %}<span class="badge bg-primary">{{ students|length }} students</span>{% endif %}
+    </div>
+    {% if students %}
+        <div class="table-responsive">
+            <table class="table table-bordered align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Name</th>
+                        <th>SEM</th>
+                        <th>Department</th>
+                        <th>Father Details</th>
+                        <th>Status</th>
+                        <th>Update</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td>{{ student[1] }}<div class="text-muted small">{{ student[5] or '-' }}</div></td>
+                        <td>{{ student[3] or '-' }}</td>
+                        <td>{{ student[2] or '-' }}</td>
+                        <td>{{ student[6] or '-' }}<div class="text-muted small">{{ student[7] or '-' }}</div></td>
+                        <td>
+                            {% if student[4] == 1 %}
+                                <span class="badge bg-success">Paid</span>
+                            {% else %}
+                                <span class="badge bg-danger">Pending</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <form method="POST" action="/update_student_fee/{{ student[0] }}" class="d-flex gap-2">
+                                <input type="hidden" name="class_id" value="{{ selected_class_id }}">
+                                <select name="fees_paid" class="form-control form-control-sm">
+                                    <option value="1" {% if student[4] == 1 %}selected{% endif %}>Paid</option>
+                                    <option value="0" {% if student[4] != 1 %}selected{% endif %}>Pending</option>
+                                </select>
+                                <button class="btn btn-sm btn-primary">Save</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% elif selected_class_id %}
+        <p class="text-muted mb-0">No students found in this class.</p>
+    {% else %}
+        <p class="text-muted mb-0">Select a class to open the student fee list.</p>
+    {% endif %}
+</div>
+{% endblock %}

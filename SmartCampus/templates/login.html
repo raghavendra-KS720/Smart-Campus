@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Campus Login</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="login-bg preloader-active">
+
+<div class="app-splash" id="appSplash" aria-hidden="true">
+    <div class="splash-orb splash-orb-one"></div>
+    <div class="splash-orb splash-orb-two"></div>
+    <div class="splash-core">
+        <div class="splash-logo-shell">
+            <img src="{{ url_for('static', filename='branding/dsba-logo.png') }}" alt="DSBA Logo" class="splash-logo">
+        </div>
+        <h1>DSBA Smart Campus</h1>
+        <p>Preparing a secure academic workspace</p>
+    </div>
+</div>
+
+<div class="container login-page-shell">
+    <div class="login-showcase-card">
+        <div class="login-showcase-panel login-hero-panel">
+            <span class="campus-badge">Smart Campus Portal</span>
+            <h1>Secure access to a connected academic ecosystem</h1>
+            <p class="login-hero-copy">Manage learning, attendance, communication, and campus operations with clarity, responsibility, and trust.</p>
+
+            <div class="campus-gallery">
+                <div class="campus-image campus-image-large" style="background-image: url('{{ url_for('static', filename='branding/campus-1.jpg') }}');"></div>
+                <div class="campus-image campus-image-small" style="background-image: url('{{ url_for('static', filename='branding/campus-2.jpg') }}');"></div>
+                <div class="campus-image campus-image-small campus-logo-tile">
+                    <img src="{{ url_for('static', filename='branding/dsba-logo.png') }}" alt="DSBA Logo" class="campus-inline-logo">
+                </div>
+            </div>
+
+            <div class="campus-highlights">
+                <div class="campus-highlight-card">
+                    <strong>Ethical Access</strong>
+                    <span>Role-based entry keeps academic records organized and protected.</span>
+                </div>
+                <div class="campus-highlight-card">
+                    <strong>Reliable Workflow</strong>
+                    <span>Move smoothly between classes, records, reports, and notices.</span>
+                </div>
+                <div class="campus-highlight-card">
+                    <strong>Academic Integrity</strong>
+                    <span>Every action supports transparent learning and responsible administration.</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="login-showcase-panel login-form-panel">
+            <div class="card p-4 shadow login-card login-card-enhanced">
+                <img src="{{ url_for('static', filename='branding/dsba-logo.png') }}" alt="DSBA Logo" class="login-brand-image">
+                <h3 class="text-center mb-3">Smart Campus Login</h3>
+                <p class="text-center text-muted mb-4">Choose your login type and enter your workspace.</p>
+
+                <div class="login-role-options">
+                    <a href="/student_login" class="btn btn-success">Student Login</a>
+                    <a href="/faculty_login" class="btn btn-primary">Faculty Login</a>
+                    <a href="/admin_login" class="btn btn-dark">Admin Login</a>
+                </div>
+
+                <div class="login-footer-note">
+                    Secure access for students, faculty, and administrators.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+window.addEventListener("load", function () {
+    setTimeout(function () {
+        document.body.classList.add("app-ready");
+        var splash = document.getElementById("appSplash");
+        if (splash) {
+            splash.classList.add("splash-hidden");
+        }
+    }, 320);
+});
+</script>
+
+</body>
+</html>
+

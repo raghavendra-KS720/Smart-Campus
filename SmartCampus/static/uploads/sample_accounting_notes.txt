@@ -1,0 +1,4 @@
+Accounting quick notes:
+- Assets equal liabilities plus equity.
+- Every transaction has a debit and credit effect.
+- Review ledgers before preparing trial balance and final accounts.

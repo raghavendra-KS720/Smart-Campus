@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="attendance-ums-shell">
+    <div class="attendance-ums-title">
+        <h2>Faculty Attendance Summary</h2>
+        <span>{{ faculty[0] if faculty else 'Faculty' }}</span>
+    </div>
+
+    <div class="attendance-ums-grid">
+        <aside class="attendance-semester-panel">
+            <a class="semester-pill {% if semester == 'current' %}active{% endif %}" href="/faculty_attendance?semester=current&month={{ selected_month }}">
+                <span>Current Month</span>
+                <strong>{{ semester_stats.current }} %</strong>
+            </a>
+            <a class="semester-pill {% if semester == 'previous' %}active{% else %}muted{% endif %}" href="/faculty_attendance?semester=previous&month={{ previous_month }}">
+                <span>Previous Semester</span>
+                <strong>{{ semester_stats.previous }} %</strong>
+            </a>
+            <a class="semester-pill {% if semester == 'overall' %}active{% else %}muted{% endif %}" href="/faculty_attendance?semester=overall&month={{ selected_month }}">
+                <span>Overall Average</span>
+                <strong>{{ semester_stats.overall }} %</strong>
+            </a>
+
+            <div class="attendance-calendar-card">
+                <div class="calendar-header">
+                    <a href="{{ attendance_view.calendar.prev_href }}">&lt;</a>
+                    <strong>{{ attendance_view.calendar.month_label }}</strong>
+                    <a href="{{ attendance_view.calendar.next_href }}">&gt;</a>
+                </div>
+                <table class="attendance-calendar">
+                    <thead>
+                        <tr><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for week in attendance_view.calendar.weeks %}
+                        <tr>
+                            {% for day in week %}
+                            <td class="{% if not day.blank %}day-{{ day.state }}{% if day.selected %} selected{% endif %}{% endif %}">
+                                {% if not day.blank %}<a href="{{ day.href }}">{{ day.day }}</a>{% endif %}
+                            </td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </aside>
+
+        <section class="attendance-ums-card">
+            <div class="attendance-tabs">
+                <a class="{% if active_tab == 'summary' %}active{% endif %}" href="/faculty_attendance?tab=summary&semester={{ semester }}&month={{ selected_month }}">Attendance Summary</a>
+                <a class="{% if active_tab == 'absent' %}active{% endif %}" href="/faculty_attendance?tab=absent&semester={{ semester }}&month={{ selected_month }}">Absent Days</a>
+                <a class="{% if active_tab == 'month' %}active{% endif %}" href="/faculty_attendance?tab=month&semester={{ semester }}&month={{ selected_month }}">Month View</a>
+                <a class="btn btn-primary ms-auto" href="/faculty_attendance_report">Download Report</a>
+            </div>
+
+            <div class="attendance-stat-row">
+                <div class="attendance-stat teal">
+                    <strong>{{ summary.present }}</strong>
+                    <span>Present Days</span>
+                </div>
+                <div class="attendance-stat red">
+                    <strong>{{ summary.absent }}</strong>
+                    <span>Absent Days</span>
+                </div>
+                <div class="attendance-stat blue">
+                    <strong>{{ summary.percent }}</strong>
+                    <span>Present %</span>
+                </div>
+            </div>
+
+            {% if active_tab == 'absent' %}
+                <h5 class="attendance-section-title">Absent Days</h5>
+                <div class="table-responsive">
+                    <table class="table attendance-ums-table">
+                        <thead><tr><th>Sr.</th><th>Date</th><th>Status</th></tr></thead>
+                        <tbody>
+                            {% for row in attendance_view.absent_days %}
+                            <tr><td>{{ loop.index }}</td><td>{{ row.date }}</td><td>Absent</td></tr>
+                            {% else %}
+                            <tr><td colspan="3" class="text-center text-muted">No absent days recorded.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% elif active_tab == 'month' %}
+                <h5 class="attendance-section-title">
+                    Attendance Detail{% if selected_date %} of {{ selected_date }}{% else %} of {{ attendance_view.calendar.month_label }}{% endif %}
+                </h5>
+                <div class="table-responsive">
+                    <table class="table attendance-ums-table">
+                        <thead><tr><th>Sr.</th><th>Date</th><th>Time</th><th>Staff</th><th>Lesson Plan</th><th>Status</th></tr></thead>
+                        <tbody>
+                            {% for row in attendance_view.details %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td>{{ row.date }}</td>
+                                <td>{{ row.time }}</td>
+                                <td>{{ row.staff }}</td>
+                                <td>{{ row.lesson }}</td>
+                                <td><span class="ums-status {{ 'present' if row.status in ['Present', 'Late'] else 'absent' }}">{{ row.status }}</span></td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="6" class="text-center text-muted">Attendance will appear after admin marks it.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="faculty-attendance-clean">
+                    <h5>Attendance Summary</h5>
+                    <p>Your attendance overview is shown above. Use Absent Days or Month View for date-wise details.</p>
+                </div>
+            {% endif %}
+        </section>
+    </div>
+</div>
+{% endblock %}

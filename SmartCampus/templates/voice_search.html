@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h2 class="mb-1">Voice Search Results</h2>
+        <p class="text-muted mb-0">Search query: {{ query }}</p>
+    </div>
+</div>
+
+<div class="card p-4">
+    {% if results %}
+        {% for result in results %}
+        <div class="doubt-card">
+            <strong>{{ result.label }}</strong>
+            <a href="{{ result.url }}" class="btn btn-sm btn-primary">Open</a>
+        </div>
+        {% endfor %}
+    {% else %}
+        <p class="text-muted mb-0">No matching LMS content found. Try “Python notes”, “DBMS quiz”, or “placement jobs”.</p>
+    {% endif %}
+</div>
+{% endblock %}

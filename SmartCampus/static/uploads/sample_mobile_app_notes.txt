@@ -1,0 +1,4 @@
+Mobile Application Development quick notes:
+- Start with user flow, screen structure, and navigation.
+- Keep forms short and validate input before saving.
+- Test on small and large screens before release.

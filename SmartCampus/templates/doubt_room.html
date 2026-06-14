@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h2 class="mb-1">Discussion Room</h2>
+        <p class="text-muted mb-0">{{ room_code }} | Live messages refresh automatically.</p>
+    </div>
+    <a href="/doubts" class="btn btn-outline-secondary">Back to Doubts</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card p-4 h-100">
+            <h5 class="mb-3">Matched Doubts</h5>
+            {% for doubt in room_doubts %}
+            <div class="student-feed-item">
+                <span class="badge bg-dark">{{ doubt[1] }}</span>
+                <span class="badge bg-info text-dark">{{ doubt[2] }}</span>
+                <p class="mt-2 mb-1"><strong>{{ doubt[3] }}</strong></p>
+                <small>{{ doubt[5] or 'Student' }} | {{ doubt[4] }} priority</small>
+            </div>
+            {% endfor %}
+            <div class="alert alert-info mt-3 mb-0">Teachers can join this room and guide all students facing the same topic issue.</div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card p-4 chat-shell">
+            <div id="chatMessages" class="chat-messages">
+                {% for message in messages %}
+                <div class="chat-bubble {{ message[0] }}">
+                    <strong>{{ message[1] }}</strong>
+                    <p>{{ message[2] }}</p>
+                    <small>{{ message[3] }}</small>
+                </div>
+                {% endfor %}
+            </div>
+            <div id="typingHint" class="text-muted small mb-2 d-none">Someone is typing...</div>
+            <form id="chatForm" class="d-flex gap-2 mt-3">
+                <input name="message" id="chatInput" class="form-control" placeholder="Type your message" autocomplete="off" required>
+                <button class="btn btn-primary">Send</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const roomCode = {{ room_code|tojson }};
+    const chatMessages = document.getElementById("chatMessages");
+    const chatForm = document.getElementById("chatForm");
+    const chatInput = document.getElementById("chatInput");
+    const typingHint = document.getElementById("typingHint");
+
+    function renderMessages(messages) {
+        chatMessages.innerHTML = messages.map(function (message) {
+            return `<div class="chat-bubble ${message.sender_type}">
+                <strong>${message.sender_name}</strong>
+                <p>${message.message}</p>
+                <small>${message.created_at}</small>
+            </div>`;
+        }).join("");
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function loadMessages() {
+        fetch(`/api/doubt_room/${roomCode}/messages`)
+            .then(response => response.json())
+            .then(data => renderMessages(data.messages || []));
+    }
+
+    chatForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        const body = new URLSearchParams(new FormData(chatForm));
+        fetch(`/api/doubt_room/${roomCode}/messages`, { method: "POST", body: body })
+            .then(function () {
+                chatInput.value = "";
+                typingHint.classList.add("d-none");
+                loadMessages();
+            });
+    });
+    chatInput.addEventListener("input", function () {
+        typingHint.classList.toggle("d-none", chatInput.value.length === 0);
+    });
+    loadMessages();
+    window.setInterval(loadMessages, 3000);
+});
+</script>
+{% endblock %}

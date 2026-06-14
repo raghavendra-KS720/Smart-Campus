@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Campus</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<svg class="icon-sprite" aria-hidden="true">
+    <symbol id="icon-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="icon-home" viewBox="0 0 24 24"><path d="m3 11 9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></symbol>
+    <symbol id="icon-zap" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 10-14h-7l1-6Z"/></symbol>
+    <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="icon-user" viewBox="0 0 24 24"><path d="M4 21a8 8 0 0 1 16 0"/><circle cx="12" cy="7" r="4"/></symbol>
+    <symbol id="icon-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v6h6"/><path d="M12 7v5l4 2"/></symbol>
+    <symbol id="icon-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+    <symbol id="icon-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+    <symbol id="icon-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5Z"/></symbol>
+    <symbol id="icon-log-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></symbol>
+    <symbol id="icon-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="icon-clipboard-check" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><path d="M9 5a3 3 0 0 1 6 0v0H9v0Z"/><path d="m9 14 2 2 4-4"/></symbol>
+    <symbol id="icon-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16M15 4v16"/></symbol>
+    <symbol id="icon-graduation" viewBox="0 0 24 24"><path d="m22 10-10-5-10 5 10 5 10-5Z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/><path d="M22 10v6"/></symbol>
+    <symbol id="icon-user-round" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></symbol>
+</svg>
+
+<aside class="campus-sidebar" aria-label="Primary navigation">
+    <div class="sidebar-topbar">
+        <button class="sidebar-icon-button" type="button" aria-label="Toggle menu" id="sidebarToggle">
+            <svg><use href="#icon-menu"></use></svg>
+        </button>
+        <button class="sidebar-icon-button" type="button" aria-label="Toggle theme" id="themeToggle">
+            <svg><use href="#icon-zap"></use></svg>
+        </button>
+        <a class="sidebar-brand" href="/">
+            <span class="brand-play">
+                <img src="{{ url_for('static', filename='branding/dsba-logo.png') }}" alt="DSBA Logo">
+            </span>
+            <span class="brand-title">SmartCampus</span>
+            <span class="brand-region">IN</span>
+        </a>
+    </div>
+
+    <nav class="sidebar-nav">
+        {% if session.get('user_type') == 'admin' %}
+            <a href="/admin_dashboard" class="sidebar-link {% if request.path == '/admin_dashboard' %}active{% endif %}">
+                <svg><use href="#icon-home"></use></svg><span>Home</span>
+            </a>
+            <a href="/create_class" class="sidebar-link {% if request.path == '/create_class' %}active{% endif %}">
+                <svg><use href="#icon-zap"></use></svg><span>Create Class</span>
+            </a>
+            <a href="/students" class="sidebar-link {% if request.path == '/students' %}active{% endif %}">
+                <svg><use href="#icon-users"></use></svg><span>Students</span>
+            </a>
+            <a href="/faculty_management" class="sidebar-link {% if request.path == '/faculty_management' %}active{% endif %}">
+                <svg><use href="#icon-graduation"></use></svg><span>Faculty Management</span>
+            </a>
+            <a href="/admin_users" class="sidebar-link {% if request.path == '/admin_users' %}active{% endif %}">
+                <svg><use href="#icon-user"></use></svg><span>User Accounts</span>
+            </a>
+            <a href="/admin_faculty_attendance" class="sidebar-link {% if request.path == '/admin_faculty_attendance' %}active{% endif %}">
+                <svg><use href="#icon-clipboard-check"></use></svg><span>Attendance</span>
+            </a>
+            <a href="/admin_fees" class="sidebar-link {% if request.path == '/admin_fees' %}active{% endif %}">
+                <svg><use href="#icon-list"></use></svg><span>Fees</span>
+            </a>
+            <a href="/placement" class="sidebar-link {% if request.path == '/placement' %}active{% endif %}">
+                <svg><use href="#icon-zap"></use></svg><span>Placements</span>
+            </a>
+            <a href="/admin_timetable" class="sidebar-link {% if request.path == '/admin_timetable' %}active{% endif %}">
+                <svg><use href="#icon-table"></use></svg><span>Timetable</span>
+            </a>
+            <a href="/doubts" class="sidebar-link {% if request.path.startswith('/doubt') %}active{% endif %}">
+                <svg><use href="#icon-book"></use></svg><span>Doubts</span>
+            </a>
+            <a href="/events" class="sidebar-link {% if request.path == '/events' %}active{% endif %}">
+                <svg><use href="#icon-calendar"></use></svg><span>Events</span>
+            </a>
+            <a href="/profile" class="sidebar-link {% if request.path == '/profile' %}active{% endif %}">
+                <svg><use href="#icon-user-round"></use></svg><span>Profile</span>
+            </a>
+        {% elif session.get('user_type') == 'faculty' %}
+            <a href="/dashboard" class="sidebar-link {% if request.path == '/dashboard' %}active{% endif %}">
+                <svg><use href="#icon-home"></use></svg><span>Home</span>
+            </a>
+            <a href="/create_class" class="sidebar-link {% if request.path == '/create_class' %}active{% endif %}">
+                <svg><use href="#icon-zap"></use></svg><span>Create Class</span>
+            </a>
+            <a href="/students" class="sidebar-link {% if request.path == '/students' %}active{% endif %}">
+                <svg><use href="#icon-users"></use></svg><span>Classes</span>
+            </a>
+            <a href="/faculty_subjects" class="sidebar-link {% if request.path == '/faculty_subjects' %}active{% endif %}">
+                <svg><use href="#icon-book"></use></svg><span>Subjects</span>
+            </a>
+            <a href="/faculty_timetable" class="sidebar-link {% if request.path == '/faculty_timetable' %}active{% endif %}">
+                <svg><use href="#icon-table"></use></svg><span>Timetable</span>
+            </a>
+            <a href="/faculty_attendance" class="sidebar-link {% if request.path == '/faculty_attendance' %}active{% endif %}">
+                <svg><use href="#icon-clipboard-check"></use></svg><span>Attendance</span>
+            </a>
+            <a href="/lms" class="sidebar-link {% if request.path == '/lms' %}active{% endif %}">
+                <svg><use href="#icon-book"></use></svg><span>LMS</span>
+            </a>
+            <a href="/reports" class="sidebar-link {% if request.path == '/reports' %}active{% endif %}">
+                <svg><use href="#icon-clipboard-check"></use></svg><span>Reports</span>
+            </a>
+            <a href="/tests" class="sidebar-link {% if request.path == '/tests' %}active{% endif %}">
+                <svg><use href="#icon-zap"></use></svg><span>Tests</span>
+            </a>
+            <a href="/doubts" class="sidebar-link {% if request.path.startswith('/doubt') %}active{% endif %}">
+                <svg><use href="#icon-book"></use></svg><span>Doubts</span>
+            </a>
+            <a href="/events" class="sidebar-link {% if request.path == '/events' %}active{% endif %}">
+                <svg><use href="#icon-calendar"></use></svg><span>Events</span>
+            </a>
+            <a href="/profile" class="sidebar-link {% if request.path == '/profile' %}active{% endif %}">
+                <svg><use href="#icon-user-round"></use></svg><span>Profile</span>
+            </a>
+        {% elif session.get('user_type') == 'student' %}
+            <a href="/student_dashboard" class="sidebar-link {% if request.path == '/student_dashboard' %}active{% endif %}">
+                <svg><use href="#icon-home"></use></svg><span>Home</span>
+            </a>
+            <a href="/student_tests" class="sidebar-link {% if request.path == '/student_tests' %}active{% endif %}">
+                <svg><use href="#icon-zap"></use></svg><span>Tests</span>
+            </a>
+            <a href="/student_attendance" class="sidebar-link {% if request.path == '/student_attendance' %}active{% endif %}">
+                <svg><use href="#icon-clipboard-check"></use></svg><span>Attendance</span>
+            </a>
+            <a href="/student_lms" class="sidebar-link {% if request.path == '/student_lms' %}active{% endif %}">
+                <svg><use href="#icon-book"></use></svg><span>LMS</span>
+            </a>
+            <a href="/doubts" class="sidebar-link {% if request.path.startswith('/doubt') %}active{% endif %}">
+                <svg><use href="#icon-book"></use></svg><span>Doubts</span>
+            </a>
+            <a href="/student_test_history" class="sidebar-link {% if request.path == '/student_test_history' %}active{% endif %}">
+                <svg><use href="#icon-clipboard-check"></use></svg><span>Results</span>
+            </a>
+            <a href="/student_subject_progress" class="sidebar-link {% if request.path == '/student_subject_progress' %}active{% endif %}">
+                <svg><use href="#icon-list"></use></svg><span>Subject Progress</span>
+            </a>
+            <a href="/placement" class="sidebar-link {% if request.path == '/placement' %}active{% endif %}">
+                <svg><use href="#icon-zap"></use></svg><span>Placements</span>
+            </a>
+            <a href="/profile" class="sidebar-link {% if request.path == '/profile' %}active{% endif %}">
+                <svg><use href="#icon-user-round"></use></svg><span>Profile</span>
+            </a>
+        {% else %}
+            <a href="/" class="sidebar-link active">
+                <svg><use href="#icon-home"></use></svg><span>Home</span>
+            </a>
+        {% endif %}
+
+        {% if session.get('user_type') %}
+            <a href="/logout" class="sidebar-link sidebar-link-warning">
+                <svg><use href="#icon-log-out"></use></svg><span>Logout</span>
+            </a>
+        {% endif %}
+    </nav>
+</aside>
+
+<main class="container mt-4 campus-page-shell">
+    {% if request.endpoint in ['admin_dashboard', 'dashboard', 'student_dashboard'] %}
+    <section class="campus-page-banner">
+        <div class="banner-copy">
+            <span class="campus-badge campus-badge-dark">
+                {% if session.get('user_type') == 'admin' %}
+                    Admin Dashboard
+                {% elif session.get('user_type') == 'faculty' %}
+                    Faculty Workspace
+                {% elif session.get('user_type') == 'student' %}
+                    Student Corner
+                {% else %}
+                    Smart Campus
+                {% endif %}
+            </span>
+            <h1>
+                {% if session.get('user_type') == 'admin' %}
+                    Govern academics with accuracy and care
+                {% elif session.get('user_type') == 'faculty' %}
+                    Teach with insight, fairness, and continuity
+                {% elif session.get('user_type') == 'student' %}
+                    Learn with focus, integrity, and confidence
+                {% else %}
+                    Welcome to the campus platform
+                {% endif %}
+            </h1>
+            <p>
+                A secure academic workspace for attendance, learning resources, assessments, communication, and placement readiness.
+            </p>
+        </div>
+        <div class="banner-visuals">
+            <div class="banner-identity-card">
+                <div class="identity-mark">
+                    <img src="{{ url_for('static', filename='branding/dsba-logo.png') }}" alt="DSBA Logo">
+                </div>
+                <div>
+                    <strong>DSBA SmartCampus</strong>
+                    <span>Integrity in learning. Excellence in action.</span>
+                </div>
+            </div>
+            <div class="banner-mini-gallery">
+                <div class="banner-image" style="background-image: url('{{ url_for('static', filename='branding/campus-1.jpg') }}');"></div>
+                <div class="banner-image" style="background-image: url('{{ url_for('static', filename='branding/campus-2.jpg') }}');"></div>
+            </div>
+        </div>
+    </section>
+    {% endif %}
+    {% block content %}{% endblock %}
+</main>
+
+{% if session.get('user_type') %}
+<div class="voice-assistant" id="voiceAssistant">
+    <button class="voice-orb" id="voiceOrb" aria-label="AI voice assistant">
+        <span class="voice-orb-core"></span>
+        <span class="voice-wave voice-wave-one"></span>
+        <span class="voice-wave voice-wave-two"></span>
+    </button>
+    <section class="voice-panel" id="voicePanel" aria-live="polite">
+        <div class="voice-panel-header">
+            <div>
+                <strong>SmartCampus Assistant</strong>
+                <p id="voiceStatus">Speak or type naturally. I will open the right page.</p>
+            </div>
+            <button class="btn btn-sm btn-outline-light" id="voiceClose" type="button">Close</button>
+        </div>
+        <div class="voice-transcript" id="voiceTranscript">
+            <span class="assistant-kicker">Ready</span>
+            <p>Speak now.</p>
+        </div>
+        <div class="voice-actions">
+            <button class="btn btn-sm btn-primary" data-demo-command="Open dashboard">Dashboard</button>
+            <button class="btn btn-sm btn-primary" data-demo-command="Check attendance">Attendance</button>
+            <button class="btn btn-sm btn-primary" data-demo-command="Find Python notes">Python Notes</button>
+            <button class="btn btn-sm btn-primary" data-demo-command="Open placement">Placement</button>
+        </div>
+        <form id="voiceAskForm" class="voice-ask-form">
+            <input id="voiceAskInput" class="form-control form-control-sm" placeholder="Type a command, e.g. open attendance">
+            <button class="btn btn-sm btn-success">Go</button>
+        </form>
+    </section>
+</div>
+<script src="{{ url_for('static', filename='voice_assistant.js') }}"></script>
+{% endif %}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    var toggle = document.getElementById("sidebarToggle");
+    if (localStorage.getItem("smartCampusSidebarCollapsed") === "true") {
+        document.body.classList.add("sidebar-collapsed");
+    }
+    if (localStorage.getItem("smartCampusTheme") === "dark") {
+        document.body.classList.add("dark-mode");
+    }
+    if (toggle) {
+        toggle.addEventListener("click", function () {
+            document.body.classList.toggle("sidebar-collapsed");
+            localStorage.setItem(
+                "smartCampusSidebarCollapsed",
+                document.body.classList.contains("sidebar-collapsed") ? "true" : "false"
+            );
+        });
+    }
+    var themeToggle = document.getElementById("themeToggle");
+    if (themeToggle) {
+        themeToggle.addEventListener("click", function () {
+            document.body.classList.toggle("dark-mode");
+            localStorage.setItem("smartCampusTheme", document.body.classList.contains("dark-mode") ? "dark" : "light");
+        });
+    }
+});
+</script>
+
+</body>
+</html>

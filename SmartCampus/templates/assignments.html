@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h2 class="mb-1">Assignments</h2>
+        <p class="text-muted mb-0">Pending work, quizzes, and scheduled academic tasks.</p>
+    </div>
+</div>
+
+<div class="card p-4">
+    {% if items %}
+        <div class="row g-3">
+            {% for item in items %}
+            <div class="col-md-6">
+                <div class="progress-report-card h-100">
+                    <span class="badge bg-dark">{{ item[6] or 'Assignment' }}</span>
+                    <h5 class="mt-2">{{ item[1] }}</h5>
+                    <p class="text-muted mb-1">{{ item[2] or 'General Subject' }}</p>
+                    <p class="mb-2">{{ item[3] }} | {{ item[4] }} - {{ item[5] }}</p>
+                    <a href="{{ '/student_tests' if session.get('user_type') == 'student' else '/tests' }}" class="btn btn-sm btn-primary">Open</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="text-muted mb-0">No pending assignments found.</p>
+    {% endif %}
+</div>
+{% endblock %}

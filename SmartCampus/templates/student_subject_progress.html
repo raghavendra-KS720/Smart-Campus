@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h2 class="mb-1">Subject Progress Report</h2>
+        <p class="text-muted mb-0">{{ student[1] if student else 'Student' }} | {{ student[2] if student else 'Class' }}</p>
+    </div>
+    <a href="/student_dashboard" class="btn btn-outline-secondary">Back to Dashboard</a>
+</div>
+
+<div class="card p-4 mb-4 wellness-card wellness-{{ wellness.color }}">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+            <h5 class="mb-1">AI Wellness Snapshot</h5>
+            <p class="text-muted mb-0">Trained from current attendance, test, inactivity, and delay records.</p>
+        </div>
+        <span class="badge bg-{{ wellness.color }}">{{ wellness.level }} | {{ wellness.score }}%</span>
+    </div>
+    <div class="wellness-meter my-3"><div style="width: {{ wellness.score }}%"></div></div>
+    <div class="row g-2">
+        <div class="col-md-3"><strong>Attendance</strong><br>{{ wellness.attendance_percent }}%</div>
+        <div class="col-md-3"><strong>Quiz Average</strong><br>{{ wellness.average_percent }}%</div>
+        <div class="col-md-3"><strong>Delayed Tests</strong><br>{{ wellness.assignment_delays }}</div>
+        <div class="col-md-3"><strong>Inactive</strong><br>{{ wellness.inactive_days }} day(s)</div>
+    </div>
+</div>
+
+<div class="card p-4">
+    <h5 class="mb-3">Subject-wise Performance</h5>
+    {% if subject_progress %}
+        <div class="row g-3">
+            {% for item in subject_progress %}
+            <div class="col-md-6">
+                <div class="progress-report-card h-100">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <strong>{{ item.subject }}</strong>
+                        <span class="badge {% if item.percent >= 75 %}bg-success{% elif item.percent >= 50 %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                            {{ item.status }}
+                        </span>
+                    </div>
+                    <h3 class="my-2">{{ item.percent }}%</h3>
+                    <div class="progress campus-progress"><div class="progress-bar" style="width: {{ item.percent }}%"></div></div>
+                    <small>{{ item.score }}/{{ item.total }} marks | {{ item.attempts }} attempt(s) | Latest {{ item.latest }}</small>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="text-muted mb-0">Your subject progress report will appear after you submit subject-tagged tests.</p>
+    {% endif %}
+</div>
+{% endblock %}

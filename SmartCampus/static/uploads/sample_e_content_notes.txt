@@ -1,0 +1,4 @@
+Electronic Content Design quick notes:
+- Use clear headings, short paragraphs, and readable spacing.
+- Choose visuals that support the learning goal.
+- Check accessibility, contrast, and file size before publishing.

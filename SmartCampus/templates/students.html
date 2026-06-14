@@ -1,0 +1,173 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h2 class="mb-1">Classes</h2>
+        <p class="text-muted mb-0">Select a class to view students and mark period-wise attendance.</p>
+    </div>
+</div>
+
+<div class="card p-4 mb-4 shadow-lg">
+    <h5 class="mb-3">Select Class</h5>
+    <form method="GET" action="/students" class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label">Class</label>
+            <select name="class_id" class="form-control" required>
+                <option value="">Choose a class</option>
+                {% for class_item in classes %}
+                    <option value="{{ class_item[0] }}" {% if selected_class_id == class_item[0] %}selected{% endif %}>{{ class_item[1] }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Date</label>
+            <input type="date" name="attendance_date" class="form-control" value="{{ attendance_date }}" required>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Period</label>
+            <select name="period_key" class="form-control">
+                {% if attendance_slots %}
+                    {% for slot in attendance_slots %}
+                        <option value="{{ slot.period_key }}" {% if selected_period_key == slot.period_key %}selected{% endif %}>
+                            {{ slot.label }} | {{ slot.subject_name }}
+                        </option>
+                    {% endfor %}
+                {% else %}
+                    <option value="">No timetable period</option>
+                {% endif %}
+            </select>
+        </div>
+        <div class="col-md-2 d-grid">
+            <button class="btn btn-dark">Open Class</button>
+        </div>
+    </form>
+</div>
+
+{% if grouped_students %}
+    {% for group in grouped_students %}
+    <div class="card p-4 mb-4 shadow-lg">
+        <div class="d-flex justify-content-between align-items-center gap-2 mb-3 flex-wrap">
+            <div>
+                <h5 class="mb-1">{{ group.name }}</h5>
+                <p class="text-muted mb-0">Attendance for {{ attendance_day }}, {{ attendance_date }}</p>
+            </div>
+            <span class="badge bg-secondary">{{ group.students|length }} students</span>
+        </div>
+
+        {% if selected_attendance_slot %}
+            <div class="status-strip mb-3">
+                <strong>{{ selected_attendance_slot.subject_name }}</strong>
+                <p class="mb-0">{{ selected_attendance_slot.label }}{% if selected_attendance_slot.faculty_name %} | {{ selected_attendance_slot.faculty_name }}{% endif %}</p>
+            </div>
+        {% else %}
+            <div class="alert alert-warning">
+                No timetable period is available for this class on {{ attendance_day }}. Attendance can be marked only from saved timetable periods.
+            </div>
+        {% endif %}
+
+        {% if group.students %}
+        <form method="POST" action="/mark_class_attendance">
+            <input type="hidden" name="class_id" value="{{ group.id }}">
+            <input type="hidden" name="attendance_date" value="{{ attendance_date }}">
+            <input type="hidden" name="period_key" value="{{ selected_period_key or '' }}">
+
+            <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap mb-3">
+                <label class="attendance-select-all">
+                    <input type="checkbox" id="selectAllStudents" {% if not can_mark_attendance %}disabled{% endif %}>
+                    Select all students
+                </label>
+                <div class="d-flex gap-2 flex-wrap">
+                    <button class="btn btn-success btn-sm" name="status" value="Present" {% if not can_mark_attendance %}disabled{% endif %}>Mark Present</button>
+                    <button class="btn btn-outline-danger btn-sm" name="status" value="Absent" {% if not can_mark_attendance %}disabled{% endif %}>Mark Absent</button>
+                </div>
+            </div>
+
+            {% if not can_mark_attendance %}
+                <p class="text-muted">Only the faculty assigned to this timetable period can mark attendance for it.</p>
+            {% endif %}
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th style="width: 56px;">Select</th>
+                            <th>Name</th>
+                            <th>Department</th>
+                            <th>SEM</th>
+                            <th>Parent/Guardian</th>
+                            <th>Student Phone</th>
+                            <th>Current Status</th>
+                            <th>Total Present</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in group.students %}
+                        {% set status = attendance_by_student.get(student[0]) %}
+                        <tr>
+                            <td>
+                                <input class="student-attendance-check" type="checkbox" name="student_ids" value="{{ student[0] }}" {% if not can_mark_attendance %}disabled{% endif %}>
+                            </td>
+                            <td>{{ student[1] }}</td>
+                            <td>{{ student[2] }}</td>
+                            <td>{{ student[7] or '-' }}</td>
+                            <td>
+                                {{ student[11] or student[9] or '-' }}
+                                <div class="text-muted small">{{ student[12] or student[10] or '-' }}</div>
+                            </td>
+                            <td>{{ student[8] or '-' }}</td>
+                            <td>
+                                {% if status == 'Present' %}
+                                    <span class="badge bg-success">P</span>
+                                {% elif status == 'Absent' %}
+                                    <span class="badge bg-danger">A</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Not marked</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ student[3] or 0 }}</td>
+                            <td>
+                                {% if session.get('user_type') == 'faculty' %}
+                                    <a href="/faculty_student/{{ student[0] }}" class="btn btn-sm btn-outline-dark">Details</a>
+                                {% else %}
+                                    <span class="text-muted small">Admin view</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </form>
+        {% else %}
+            <p class="text-muted mb-0">No students are enrolled in this class yet.</p>
+        {% endif %}
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="card p-4 text-center">
+        {% if selected_class_id %}
+            <h5>No students found</h5>
+            <p class="text-muted mb-0">No enrolled students are available for the selected class.</p>
+        {% else %}
+            <h5>Select a class</h5>
+            <p class="text-muted mb-0">Choose a class above to display only its enrolled students.</p>
+        {% endif %}
+    </div>
+{% endif %}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    var selectAll = document.getElementById("selectAllStudents");
+    if (!selectAll) {
+        return;
+    }
+    selectAll.addEventListener("change", function () {
+        document.querySelectorAll(".student-attendance-check:not(:disabled)").forEach(function (checkbox) {
+            checkbox.checked = selectAll.checked;
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h2 class="mb-1">{{ test[1] }}</h2>
+        <p class="text-muted mb-0">{{ test[2] or 'General Subject' }} | {{ test[6] or 'All Students' }} | {{ test[8] or 'Short Answer' }}</p>
+        <p class="text-muted mb-0">{{ test[3] }} | {{ test[4] }} - {{ test[5] }}</p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        <a href="/tests" class="btn btn-outline-secondary">Back to Tests</a>
+        {% if test[7] == 1 %}
+            <span class="badge bg-success align-self-center fs-6">Published</span>
+        {% else %}
+            <form method="POST" action="/publish_test/{{ test[0] }}">
+                <button class="btn btn-primary">Publish Test</button>
+            </form>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card p-4 mb-4">
+    <h5 class="mb-3">Add Question</h5>
+    <form method="POST" action="/add_question/{{ test[0] }}" class="row g-3">
+        <div class="{% if test[8] == 'Quiz' %}col-md-4{% else %}col-md-6{% endif %}">
+            <textarea name="question" class="form-control" rows="3" placeholder="Question" required></textarea>
+        </div>
+
+        {% if test[8] == 'Quiz' %}
+        <div class="col-md-2">
+            <input name="option_a" class="form-control mb-2" placeholder="Option A" required>
+            <input name="option_b" class="form-control" placeholder="Option B" required>
+        </div>
+        <div class="col-md-2">
+            <input name="option_c" class="form-control mb-2" placeholder="Option C">
+            <input name="option_d" class="form-control" placeholder="Option D">
+        </div>
+        {% endif %}
+
+        <div class="{% if test[8] == 'Quiz' %}col-md-2{% else %}col-md-3{% endif %}">
+            <textarea name="answer" class="form-control" rows="3" placeholder="{% if test[8] == 'Quiz' %}Correct option text{% else %}Reference answer (optional){% endif %}" {% if test[8] == 'Quiz' %}required{% endif %}></textarea>
+        </div>
+        <div class="col-md-1">
+            <label class="form-label">Marks</label>
+            <input type="number" name="marks" min="1" max="100" value="1" class="form-control">
+        </div>
+        <div class="col-md-2 d-grid">
+            <button class="btn btn-success">Save Question</button>
+        </div>
+    </form>
+</div>
+
+<div class="card p-4 mb-4">
+    <h5 class="mb-3">Questions</h5>
+    {% if questions %}
+        {% for question in questions %}
+        <div class="qa-item">
+            <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
+                <div>
+                    <strong>Q{{ loop.index }}. {{ question[1] }}</strong>
+                    {% if test[8] == 'Quiz' %}
+                        <p class="mb-1">Answer: {{ question[2] }}</p>
+                        <small>Options: {{ question[3] }} | {{ question[4] }}{% if question[5] %} | {{ question[5] }}{% endif %}{% if question[6] %} | {{ question[6] }}{% endif %}</small>
+                    {% else %}
+                        <p class="mb-0">Reference answer: {{ question[2] or 'Not provided' }}</p>
+                    {% endif %}
+                    <span class="badge bg-dark mt-2">{{ question[7] }} mark{{ '' if question[7] == 1 else 's' }}</span>
+                </div>
+                <form method="POST" action="/delete_question/{{ question[0] }}">
+                    <button class="btn btn-sm btn-outline-danger">Delete Question</button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <p class="text-muted mb-0">No questions added yet.</p>
+    {% endif %}
+</div>
+
+{% if test[8] == 'Short Answer' %}
+<div class="card p-4">
+    <h5 class="mb-3">Review Student Answers</h5>
+    {% if submitted_answers %}
+        {% for answer in submitted_answers %}
+        <div class="qa-item">
+            <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
+                <div>
+                    <strong>{{ answer[1] }}</strong>
+                    <p class="mb-1 text-muted">{{ answer[2] }} | SEM {{ answer[3] or '-' }}</p>
+                    <p class="mb-1"><strong>Question:</strong> {{ answer[4] }}</p>
+                    <p class="mb-1"><strong>Answer:</strong> {{ answer[5] or '-' }}</p>
+                    <span class="badge bg-dark">Max marks: {{ answer[7] }}</span>
+                </div>
+                <form method="POST" action="/mark_answer/{{ answer[0] }}" class="d-flex gap-2 align-items-center">
+                    <input type="number" name="awarded_marks" class="form-control form-control-sm" min="0" max="{{ answer[7] }}" value="{{ answer[6] or 0 }}">
+                    <button class="btn btn-sm btn-primary">Save Marks</button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <p class="text-muted mb-0">No student submissions yet.</p>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

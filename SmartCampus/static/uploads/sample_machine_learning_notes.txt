@@ -1,0 +1,4 @@
+Machine Learning quick notes:
+- Supervised learning maps input features to known output labels.
+- Classification predicts categories, while regression predicts numeric values.
+- Train/test split helps measure how well a model performs on unseen data.

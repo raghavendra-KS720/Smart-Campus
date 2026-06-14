@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <h2 class="mb-1">Student Reports</h2>
+        <p class="text-muted mb-0">Select a class to open its attendance and test performance report.</p>
+    </div>
+</div>
+
+<div class="card p-4 mb-4">
+    <form method="GET" action="/reports" class="row g-3 align-items-end">
+        <div class="col-md-9">
+            <label class="form-label">Class</label>
+            <select name="class_id" class="form-control" required>
+                <option value="">Choose a class</option>
+                {% for class_item in classes %}
+                    <option value="{{ class_item[0] }}" {% if selected_class_id == class_item[0] %}selected{% endif %}>{{ class_item[1] }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3 d-grid">
+            <button class="btn btn-primary">Open Report</button>
+        </div>
+    </form>
+</div>
+
+{% if class_reports %}
+    {% for class_report in class_reports %}
+    <div class="card p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap mb-4">
+            <div>
+                <h4 class="mb-1">{{ class_report.name }}</h4>
+                <p class="text-muted mb-0">{{ class_report.student_count }} students in this group</p>
+            </div>
+            <div class="d-flex gap-4 flex-wrap">
+                <div class="report-summary">
+                    <div class="pie-chart" style="--pie-value: {{ class_report.average_attendance }}%; --pie-color: #1d976c;"></div>
+                    <div>
+                        <strong>Avg Attendance</strong>
+                        <p class="mb-0">{{ class_report.average_attendance }}%</p>
+                    </div>
+                </div>
+                <div class="report-summary">
+                    <div class="pie-chart" style="--pie-value: {{ class_report.average_score }}%; --pie-color: #f5b942;"></div>
+                    <div>
+                        <strong>Overall Score</strong>
+                        <p class="mb-0">{{ class_report.average_score }}%</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if class_report.students %}
+        <div class="report-grid">
+            {% for student in class_report.students %}
+            <div class="report-card">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                    <div>
+                        <h5 class="mb-1">{{ student.name }}</h5>
+                        <p class="text-muted mb-0">{{ student.department }} | SEM {{ student.sem_number or '-' }}</p>
+                    </div>
+                    <span class="badge bg-dark">{{ student.metrics.overall_score }}%</span>
+                </div>
+
+                <div class="d-flex gap-3 flex-wrap mb-3">
+                    <div class="metric-box">
+                        <div class="pie-chart small" style="--pie-value: {{ student.metrics.attendance_percent }}%; --pie-color: #1d976c;"></div>
+                        <small>Attendance</small>
+                        <strong>{{ student.metrics.attendance_percent }}%</strong>
+                    </div>
+                    <div class="metric-box">
+                        <div class="pie-chart small" style="--pie-value: {{ student.metrics.average_test_percent }}%; --pie-color: #ec5f67;"></div>
+                        <small>Test Result</small>
+                        <strong>{{ student.metrics.average_test_percent }}%</strong>
+                    </div>
+                </div>
+
+                <div class="status-strip mb-3">
+                    <strong>Calculation</strong>
+                    <p class="mb-0">40% attendance + 60% test result average</p>
+                </div>
+
+                {% if student.attempts %}
+                    {% for attempt in student.attempts %}
+                    <div class="report-item mb-2">
+                        <strong>{{ attempt[1] }}</strong>
+                        <p class="mb-1">Score: {{ attempt[2] }}/{{ attempt[3] }}</p>
+                        <small>{{ attempt[4] }}</small>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted mb-0">No test submissions yet.</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">No students in this class yet.</p>
+        {% endif %}
+    </div>
+    {% endfor %}
+{% else %}
+<div class="card p-4 text-center">
+    {% if selected_class_id %}
+        <h5>No report data available</h5>
+        <p class="text-muted mb-0">Add students, mark attendance, or collect test submissions to generate this report.</p>
+    {% else %}
+        <h5>Select a class</h5>
+        <p class="text-muted mb-0">Choose a class above to display its report.</p>
+    {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}

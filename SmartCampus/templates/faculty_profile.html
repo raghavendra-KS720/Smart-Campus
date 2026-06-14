@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h2 class="mb-1">Profile</h2>
+        <p class="text-muted mb-0">Update your faculty profile details.</p>
+    </div>
+</div>
+
+<div class="card p-4">
+    <form method="POST" action="/update_faculty_profile" class="row g-3" enctype="multipart/form-data">
+        <div class="col-12">
+            <div class="profile-header-row">
+                {% if faculty[7] %}
+                    <img class="profile-photo-lg" src="{{ url_for('static', filename='uploads/' ~ faculty[7]) }}" alt="Faculty photo">
+                {% else %}
+                    <div class="profile-photo-placeholder">{{ faculty[0][:1] if faculty and faculty[0] else 'F' }}</div>
+                {% endif %}
+                <div>
+                    <h5 class="mb-1">{{ faculty[0] }}</h5>
+                    <p class="text-muted mb-0">{{ faculty[2] }} | {{ faculty[3] or 'Subject not set' }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Name</label>
+            <input type="text" name="name" class="form-control" value="{{ faculty[0] }}" placeholder="Faculty Name" required>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Department</label>
+            <select name="department" class="form-control" required>
+                <option value="">Select Department</option>
+                {% for department in departments %}
+                    <option value="{{ department[1] }}" {% if faculty[1] == department[1] %}selected{% endif %}>{{ department[1] }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Email</label>
+            <input type="email" name="email" class="form-control" value="{{ faculty[4] or '' }}" placeholder="Email">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Phone</label>
+            <input type="text" name="phone" class="form-control" value="{{ faculty[5] or '' }}" placeholder="Phone number">
+        </div>
+        <div class="col-12">
+            <label class="form-label">Address</label>
+            <textarea name="address" class="form-control" rows="2" placeholder="Address">{{ faculty[6] or '' }}</textarea>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Profile Photo</label>
+            <input type="file" name="profile_photo" class="form-control" accept="image/*">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">New Password</label>
+            <input type="password" name="new_password" class="form-control" placeholder="Leave blank to keep current password">
+        </div>
+        <div class="col-12 d-grid">
+            <button class="btn btn-primary">Save Profile</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

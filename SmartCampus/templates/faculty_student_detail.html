@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h2 class="mb-1">{{ student[1] }}</h2>
+        <p class="text-muted mb-0">{{ student[4] or 'Class not assigned' }} | SEM {{ student[3] or '-' }}</p>
+    </div>
+    <a href="/faculty_subjects" class="btn btn-outline-secondary">Back</a>
+</div>
+
+{% if request.args.get('complaint') == 'hod_sent' %}
+<div class="alert alert-success">Complaint sent to HOD/Admin dashboard.</div>
+{% elif request.args.get('complaint') == 'no_father_phone' %}
+<div class="alert alert-warning">Father phone number is not available for WhatsApp redirection.</div>
+{% endif %}
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card p-4 h-100">
+            <div class="profile-header-row mb-3">
+                {% if student[12] %}
+                    <img class="profile-photo-lg" src="{{ url_for('static', filename='uploads/' ~ student[12]) }}" alt="Student photo">
+                {% else %}
+                    <div class="profile-photo-placeholder">{{ student[1][:1] }}</div>
+                {% endif %}
+                <div>
+                    <h4 class="mb-1">{{ student[1] }}</h4>
+                    <p class="text-muted mb-0">{{ student[2] }}</p>
+                </div>
+            </div>
+            <table class="table table-bordered mb-0">
+                <tr><th>Email</th><td>{{ student[5] or '-' }}</td></tr>
+                <tr><th>Student Phone</th><td>{{ student[6] or '-' }}</td></tr>
+                <tr><th>Father</th><td>{{ student[10] or '-' }}</td></tr>
+                <tr><th>Father Phone</th><td>{{ student[11] or '-' }}</td></tr>
+                <tr><th>Guardian</th><td>{{ student[8] or '-' }}</td></tr>
+                <tr><th>Guardian Phone</th><td>{{ student[9] or '-' }}</td></tr>
+                <tr><th>Address</th><td>{{ student[7] or '-' }}</td></tr>
+            </table>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">Wellness Snapshot</h5>
+                <span class="badge bg-{{ wellness.color }}">{{ wellness.level }}</span>
+            </div>
+            <div class="wellness-meter mb-3">
+                <div style="width: {{ wellness.score }}%"></div>
+            </div>
+            <p class="mb-2"><strong>Score:</strong> {{ wellness.score }}%</p>
+            <p class="text-muted">Attendance {{ wellness.attendance_percent }}% | Test average {{ wellness.average_percent }}% | Inactive {{ wellness.inactive_days }} day(s)</p>
+            <h6>AI Suggestions</h6>
+            <ul class="mb-0">
+                {% for suggestion in wellness.suggestions %}
+                    <li>{{ suggestion }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="card p-4 mt-4">
+    <h5 class="mb-3">Subject Progress</h5>
+    {% if subject_progress %}
+    <div class="row g-3">
+        {% for item in subject_progress %}
+        <div class="col-md-6">
+            <div class="progress-report-card">
+                <div class="d-flex justify-content-between">
+                    <strong>{{ item.subject }}</strong>
+                    <span>{{ item.percent }}%</span>
+                </div>
+                <div class="progress campus-progress"><div class="progress-bar" style="width: {{ item.percent }}%"></div></div>
+                <small>{{ item.status }} | {{ item.attempts }} attempt(s)</small>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+        <p class="text-muted mb-0">No test progress yet.</p>
+    {% endif %}
+</div>
+
+<div class="card p-4 mt-4">
+    <h5 class="mb-3">Complaint Actions</h5>
+    <form method="POST" class="row g-3">
+        <div class="col-12">
+            <textarea name="message" class="form-control" rows="3" placeholder="Write complaint or concern message">Please review {{ student[1] }}'s academic progress and attendance.</textarea>
+        </div>
+        <div class="col-md-6 d-grid">
+            <button formaction="/complaint_hod/{{ student[0] }}" class="btn btn-danger">Complaint HOD</button>
+        </div>
+        <div class="col-md-6 d-grid">
+            <button formaction="/complaint_parent/{{ student[0] }}" class="btn btn-success">Complaint Parent on WhatsApp</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
